@@ -7,6 +7,11 @@ import {
   scrollForCenterRatios,
   viewportCenterRatios,
 } from "./canvas-model.mjs";
+import {
+  detectMusicCrop,
+  normalizeMusicCrop,
+  scaleMusicCrop,
+} from "./music-crop.mjs";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   "./vendor/pdfjs/build/pdf.worker.mjs";
@@ -15,6 +20,7 @@ const viewport = document.querySelector("#viewport");
 const surface = document.querySelector("#surface");
 const MAXIMUM_RETAINED_RASTERS = 12;
 const MAXIMUM_OUTPUT_SCALE = 2;
+const MUSIC_ANALYSIS_SCALE = 0.6;
 
 let pdfDocument = null;
 let scale = 1;
@@ -22,6 +28,7 @@ let perspective = "horizontal";
 let pages = [];
 let observer = null;
 let renderGeneration = 0;
+let musicPreparationId = 0;
 let activeRenderCount = 0;
 let firstPageReported = false;
 let drag = null;
@@ -48,6 +55,7 @@ function releaseRaster(record) {
     record.renderTask = null;
   }
   record.renderedScale = 0;
+  record.renderedPerspective = null;
   record.canvas.width = 1;
   record.canvas.height = 1;
 }
@@ -67,15 +75,30 @@ function pruneRasters() {
 
 function layoutRecord(record) {
   const pageViewport = record.page.getViewport({ scale });
-  record.element.style.width = `${Math.ceil(pageViewport.width)}px`;
-  record.element.style.height = `${Math.ceil(pageViewport.height)}px`;
+  if (perspective === "music" && record.musicCrop) {
+    const crop = scaleMusicCrop(
+      record.musicCrop,
+      Math.ceil(pageViewport.width),
+      Math.ceil(pageViewport.height),
+    );
+    record.element.style.width = `${crop.compactWidth}px`;
+    record.element.style.height = `${crop.compactHeight}px`;
+  } else {
+    record.element.style.width = `${Math.ceil(pageViewport.width)}px`;
+    record.element.style.height = `${Math.ceil(pageViewport.height)}px`;
+  }
+}
+
+function renderPerspective() {
+  return perspective === "music" ? "music" : "standard";
 }
 
 function queueRender(record) {
   if (
     record.queued ||
     record.renderTask ||
-    record.renderedScale === scale
+    (record.renderedScale === scale &&
+      record.renderedPerspective === renderPerspective())
   ) {
     return;
   }
@@ -99,7 +122,8 @@ function pumpRenderQueue() {
     if (
       job.generation !== renderGeneration ||
       !job.record.visible ||
-      job.record.renderedScale === scale
+      (job.record.renderedScale === scale &&
+        job.record.renderedPerspective === renderPerspective())
     ) {
       continue;
     }
@@ -110,22 +134,27 @@ function pumpRenderQueue() {
 async function renderPage(record, generation) {
   activeRenderCount += 1;
   const renderScale = scale;
+  const targetPerspective = renderPerspective();
   try {
     const pageViewport = record.page.getViewport({ scale: renderScale });
     const outputScale = Math.min(
       window.devicePixelRatio || 1,
       MAXIMUM_OUTPUT_SCALE,
     );
-    record.canvas.width = Math.max(
+    const renderCanvas =
+      targetPerspective === "music"
+        ? document.createElement("canvas")
+        : record.canvas;
+    renderCanvas.width = Math.max(
       1,
       Math.floor(pageViewport.width * outputScale),
     );
-    record.canvas.height = Math.max(
+    renderCanvas.height = Math.max(
       1,
       Math.floor(pageViewport.height * outputScale),
     );
 
-    const context = record.canvas.getContext("2d", { alpha: false });
+    const context = renderCanvas.getContext("2d", { alpha: false });
     const transform =
       outputScale === 1
         ? null
@@ -138,12 +167,70 @@ async function renderPage(record, generation) {
     await record.renderTask.promise;
     record.renderTask = null;
 
-    if (generation !== renderGeneration || renderScale !== scale) {
+    if (
+      generation !== renderGeneration ||
+      renderScale !== scale ||
+      targetPerspective !== renderPerspective()
+    ) {
       releaseRaster(record);
       return;
     }
 
+    if (targetPerspective === "music") {
+      if (!record.musicCrop) {
+        const raster = context.getImageData(
+          0,
+          0,
+          renderCanvas.width,
+          renderCanvas.height,
+        );
+        const detected = detectMusicCrop(
+          raster.data,
+          renderCanvas.width,
+          renderCanvas.height,
+        );
+        record.musicCrop = normalizeMusicCrop(
+          detected,
+          renderCanvas.width,
+          renderCanvas.height,
+        );
+      }
+      const crop = scaleMusicCrop(
+        record.musicCrop,
+        renderCanvas.width,
+        renderCanvas.height,
+      );
+      record.canvas.width = Math.max(1, crop.compactWidth);
+      record.canvas.height = Math.max(1, crop.compactHeight);
+      const compactContext = record.canvas.getContext("2d", { alpha: false });
+      compactContext.fillStyle = "#fff";
+      compactContext.fillRect(
+        0,
+        0,
+        record.canvas.width,
+        record.canvas.height,
+      );
+      let destinationY = 0;
+      for (const band of crop.bands) {
+        const bandHeight = band.bottom - band.top;
+        compactContext.drawImage(
+          renderCanvas,
+          crop.left,
+          band.top,
+          crop.compactWidth,
+          bandHeight,
+          0,
+          destinationY,
+          crop.compactWidth,
+          bandHeight,
+        );
+        destinationY += bandHeight;
+      }
+      layoutRecord(record);
+    }
+
     record.renderedScale = renderScale;
+    record.renderedPerspective = targetPerspective;
     touchRendered(record);
     pruneRasters();
 
@@ -223,6 +310,8 @@ async function loadDocument(documentUrl) {
       queued: false,
       renderTask: null,
       renderedScale: 0,
+      renderedPerspective: null,
+      musicCrop: null,
     };
     element.pageRecord = record;
     pages.push(record);
@@ -299,16 +388,114 @@ function centerPage(record) {
   });
 }
 
+async function analyzeMusicPage(record) {
+  if (record.musicCrop) {
+    return;
+  }
+
+  const pageViewport = record.page.getViewport({
+    scale: MUSIC_ANALYSIS_SCALE,
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.ceil(pageViewport.width));
+  canvas.height = Math.max(1, Math.ceil(pageViewport.height));
+  const context = canvas.getContext("2d", { alpha: false });
+  await record.page.render({
+    canvasContext: context,
+    viewport: pageViewport,
+  }).promise;
+  const raster = context.getImageData(0, 0, canvas.width, canvas.height);
+  record.musicCrop = normalizeMusicCrop(
+    detectMusicCrop(raster.data, canvas.width, canvas.height),
+    canvas.width,
+    canvas.height,
+  );
+}
+
+async function prepareMusicPerspective(anchor, preparationId) {
+  try {
+    postMessage("music-analyzing", { pages: pages.length });
+    let nextPage = 0;
+    const analyzeNext = async () => {
+      while (nextPage < pages.length) {
+        const record = pages[nextPage];
+        nextPage += 1;
+        await analyzeMusicPage(record);
+      }
+    };
+    await Promise.all([analyzeNext(), analyzeNext()]);
+
+    if (
+      preparationId !== musicPreparationId ||
+      perspective !== "music"
+    ) {
+      return;
+    }
+
+    for (const record of pages) {
+      releaseRaster(record);
+      layoutRecord(record);
+    }
+    requestAnimationFrame(() => {
+      if (anchor) {
+        centerPage(anchor);
+      } else {
+        viewport.scrollTo(0, 0);
+      }
+      createObserver();
+      postMessage("music-ready", { pages: pages.length });
+    });
+  } catch (error) {
+    postMessage("error", {
+      message: `Music whitespace analysis failed: ${error}`,
+    });
+  }
+}
+
 function setPerspective(nextPerspective) {
-  const normalized =
-    nextPerspective === "vertical" ? "vertical" : "horizontal";
+  const normalized = ["horizontal", "vertical", "music"].includes(
+    nextPerspective,
+  )
+    ? nextPerspective
+    : "horizontal";
   if (normalized === perspective) {
     return perspective;
   }
 
   const anchor = closestPageToViewportCenter();
+  const enteringMusic =
+    perspective !== "music" && normalized === "music";
+  const leavingMusic =
+    perspective === "music" && normalized !== "music";
+  const changesRasterKind =
+    (perspective === "music") !== (normalized === "music");
   perspective = normalized;
   surface.dataset.perspective = perspective;
+  if (changesRasterKind) {
+    renderGeneration += 1;
+    renderQueue.length = 0;
+    renderedLru.length = 0;
+    for (const record of pages) {
+      record.queued = false;
+      if (record.renderTask) {
+        record.renderTask.cancel();
+        record.renderTask = null;
+      }
+      if (!enteringMusic) {
+        releaseRaster(record);
+        layoutRecord(record);
+      }
+    }
+  }
+  if (enteringMusic) {
+    observer?.disconnect();
+    const preparationId = ++musicPreparationId;
+    void prepareMusicPerspective(anchor, preparationId);
+    return perspective;
+  }
+  if (leavingMusic) {
+    musicPreparationId += 1;
+  }
   requestAnimationFrame(() => {
     if (anchor) {
       centerPage(anchor);
@@ -333,6 +520,8 @@ function getState() {
     (record) => record.element.offsetLeft,
   );
   const verticalOffsets = pages.map((record) => record.element.offsetTop);
+  const firstPageViewport =
+    pages[0]?.page.getViewport({ scale }) ?? { height: 0 };
   return {
     pageCount: pages.length,
     perspective,
@@ -341,8 +530,24 @@ function getState() {
     firstPageLeft: horizontalOffsets[0] ?? 0,
     firstPageTop: verticalOffsets[0] ?? 0,
     scale,
-    renderedPages: pages.filter((record) => record.renderedScale === scale)
-      .length,
+    renderedPages: pages.filter(
+      (record) =>
+        record.renderedScale === scale &&
+        record.renderedPerspective === renderPerspective(),
+    ).length,
+    musicCompactedPages: pages.filter(
+      (record) =>
+        record.renderedPerspective === "music" &&
+        record.musicCrop?.trimmed,
+    ).length,
+    musicPlannedPages: pages.filter(
+      (record) => record.musicCrop?.trimmed,
+    ).length,
+    musicAnalyzedPages: pages.filter(
+      (record) => record.musicCrop,
+    ).length,
+    firstPageOriginalHeight: firstPageViewport.height,
+    firstPageDisplayedHeight: pages[0]?.element.offsetHeight ?? 0,
     scrollLeft: viewport.scrollLeft,
     scrollTop: viewport.scrollTop,
     scrollWidth: viewport.scrollWidth,

@@ -18,6 +18,8 @@ public sealed class MainForm : Form
         new("Horizontal");
     private readonly ToolStripButton _verticalPerspectiveButton =
         new("Vertical");
+    private readonly ToolStripButton _musicPerspectiveButton =
+        new("Music");
     private readonly string? _initialPdf;
     private readonly bool _smokeMode;
     private bool _viewerReady;
@@ -99,6 +101,12 @@ public sealed class MainForm : Form
             "Place page 1 at the top and continue downward";
         _verticalPerspectiveButton.Click += (_, _) =>
             SetPerspective(CanvasPerspective.Vertical);
+
+        _musicPerspectiveButton.CheckOnClick = false;
+        _musicPerspectiveButton.ToolTipText =
+            "Trim empty borders and large blank bands for sheet music";
+        _musicPerspectiveButton.Click += (_, _) =>
+            SetPerspective(CanvasPerspective.Music);
         UpdatePerspectiveButtons();
 
         _statusLabel.Text = "Open a local PDF";
@@ -114,6 +122,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(new ToolStripLabel("Perspective:"));
         toolbar.Items.Add(_horizontalPerspectiveButton);
         toolbar.Items.Add(_verticalPerspectiveButton);
+        toolbar.Items.Add(_musicPerspectiveButton);
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(_statusLabel);
         return toolbar;
@@ -262,6 +271,15 @@ public sealed class MainForm : Form
                         _ = RunCanvasSmokeAsync();
                     }
                     break;
+                case "music-analyzing":
+                    _statusLabel.Text =
+                        $"Analyzing music whitespace on " +
+                        $"{root.GetProperty("pages").GetInt32()} pages…";
+                    break;
+                case "music-ready":
+                    _statusLabel.Text =
+                        $"{root.GetProperty("pages").GetInt32()} pages · Music ready";
+                    break;
                 case "error":
                     Fail(root.GetProperty("message").GetString() ??
                          "The PDF Canvas reported an error.");
@@ -293,6 +311,38 @@ public sealed class MainForm : Form
             {
                 throw new InvalidOperationException(
                     $"Vertical perspective was not valid: {verticalState}");
+            }
+
+            _state.SetPerspective(CanvasPerspective.Music);
+            ApplyPerspective();
+            JsonElement musicState = default;
+            var musicVerified = false;
+            for (var attempt = 0; attempt < 30; attempt++)
+            {
+                await Task.Delay(100);
+                musicState = await GetCanvasStateAsync();
+                musicVerified =
+                    musicState.GetProperty("perspective").GetString() ==
+                    "music" &&
+                    musicState.GetProperty("pagesLeftToRight").GetBoolean() &&
+                    musicState.GetProperty("musicAnalyzedPages").GetInt32() ==
+                    musicState.GetProperty("pageCount").GetInt32() &&
+                    musicState.GetProperty("musicCompactedPages").GetInt32() >
+                    0 &&
+                    musicState.GetProperty("firstPageDisplayedHeight")
+                        .GetDouble() <
+                    musicState.GetProperty("firstPageOriginalHeight")
+                        .GetDouble() *
+                    0.98;
+                if (musicVerified)
+                {
+                    break;
+                }
+            }
+            if (!musicVerified)
+            {
+                throw new InvalidOperationException(
+                    $"Music perspective was not compacted: {musicState}");
             }
 
             _state.SetPerspective(CanvasPerspective.Horizontal);
@@ -393,10 +443,12 @@ public sealed class MainForm : Form
             return;
         }
 
-        var perspective =
-            _state.Perspective == CanvasPerspective.Vertical
-                ? "vertical"
-                : "horizontal";
+        var perspective = _state.Perspective switch
+        {
+            CanvasPerspective.Vertical => "vertical",
+            CanvasPerspective.Music => "music",
+            _ => "horizontal"
+        };
         _ = _viewer.CoreWebView2.ExecuteScriptAsync(
             $"window.pdfReader.setPerspective('{perspective}')");
     }
@@ -407,6 +459,8 @@ public sealed class MainForm : Form
             _state.Perspective == CanvasPerspective.Horizontal;
         _verticalPerspectiveButton.Checked =
             _state.Perspective == CanvasPerspective.Vertical;
+        _musicPerspectiveButton.Checked =
+            _state.Perspective == CanvasPerspective.Music;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs eventArgs)

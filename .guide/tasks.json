@@ -84,13 +84,22 @@
       "updatedAt": "2026-07-24T10:50:18Z"
     },
     {
+      "id": "music-perspective",
+      "title": "Add a whitespace-compacted sheet-music perspective",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "The third native Music button pre-analyzes every page with two bounded low-resolution workers, keeps pages left-to-right, crops white borders, collapses large internal blank bands, retains safety padding, and never modifies the PDF.",
+      "createdAt": "2026-07-24T10:59:29Z",
+      "updatedAt": "2026-07-24T10:59:29Z"
+    },
+    {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use both installed perspective buttons with the real PDF and review the smooth current-page-preserving reflow, native zoom controls, and physical hold-click grab gesture.",
+      "nextStep": "Use Horizontal, Vertical, and Music with the real score; review whether border/internal-gap trimming is aggressive enough without clipping notation.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T10:50:18Z"
+      "updatedAt": "2026-07-24T10:59:29Z"
     }
   ]
 }

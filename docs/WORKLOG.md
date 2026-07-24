@@ -47,3 +47,17 @@
 - Added perspective state tests and vertical ordering tests. The installed real-PDF smoke now switches to Vertical, verifies top-to-bottom ordering, switches back to Horizontal, verifies left-to-right ordering, then verifies zoom and two-axis pan.
 - Ran Windows UI Automation against the installed toolbar: it invoked the actual `Vertical` control and verified its selected state, then invoked `Horizontal` and verified the selection moved back.
 - Rebuilt with 0 warnings and 0 errors. Six Canvas tests, all .NET tests, and the expanded installed smoke passed without a crash log.
+
+## 2026-07-24 — Music perspective
+
+- Confirmed the two-button perspective work was committed and pushed as `11f36e8`, then created `feature/music-perspective` from that exact state.
+- Added a third native `Music` perspective button. It keeps document order left-to-right with only 8 pixels between compacted pages.
+- Added local pixel analysis that finds non-white notation, crops outer page borders, identifies large horizontal blank bands, and concatenates the remaining musical regions with small safety padding.
+- Music activation uses two bounded low-resolution analysis workers to create crop plans for every page before final reflow; high-resolution rasterization remains limited to the visible/nearby set.
+- Kept the transformation entirely in the rendered view. Source PDFs are never cropped, rewritten, or saved.
+- Stored normalized crop plans so subsequent zoom levels reuse the detected musical regions while rerendering sharply at the requested scale.
+- Kept the existing two-render queue, visible/nearby scheduling, stale-generation cancellation, and 12-raster retention bound.
+- Added four music-crop tests covering border/internal-gap removal, preservation of nearby staff content, safe handling of blank pages, and crop-plan scaling. The Canvas suite now has ten tests; all .NET tests also pass.
+- The installed real-score smoke selected Music, confirmed crop analysis completed for all 16 pages, compacted the visible/nearby rasters, reduced the first page height from 468.96 to 425 Canvas pixels, returned through both standard perspectives, and reverified 200% zoom and two-axis pan without a crash log.
+- Windows UI Automation invoked the actual installed `Music` button, verified its selected state, and switched back to `Horizontal`.
+- The final build completed with 0 warnings and 0 errors.

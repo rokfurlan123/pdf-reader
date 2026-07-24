@@ -5,7 +5,8 @@ A deliberately small Windows-native desktop application:
 - open a local PDF;
 - read its pages on one continuous left-to-right Canvas, with page 1 at the
   far left;
-- switch between dedicated Horizontal and Vertical perspective buttons;
+- switch between dedicated Horizontal, Vertical, and Music perspective
+  buttons;
 - zoom in, zoom out, or reset to 100%;
 - hold the primary mouse button and drag to grab the Canvas in either axis.
 
@@ -15,6 +16,10 @@ required Windows build, test, publish, and launch workflow.
 The Canvas uses a pinned local PDF.js renderer. PDFs never leave the computer.
 Only visible and nearby pages rasterize, and no more than 12 page rasters stay
 in memory.
+
+Music perspective keeps the pages in a compact left-to-right strip. It analyzes
+the rendered pixels locally, crops white outer borders, and collapses large
+empty horizontal bands between musical systems. It never alters the PDF file.
 
 ## Build and test
 

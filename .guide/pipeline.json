@@ -1,7 +1,7 @@
 {
   "version": 1,
   "projectPath": "/home/rokdbest/projects/pdf-reader",
-  "updatedAt": "2026-07-24T10:50:18Z",
+  "updatedAt": "2026-07-24T10:59:29Z",
   "pipeline": {
     "id": "simple-pdf-reader",
     "name": "Simple PDF Reader delivery",
@@ -96,6 +96,44 @@
         }
       },
       {
+        "id": "music",
+        "name": "Music perspective",
+        "description": "Create a reversible sheet-music view that removes unhelpful white space without touching the PDF.",
+        "status": "done",
+        "action": {
+          "type": "agent",
+          "label": "Build and verify music compaction",
+          "command": "",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          "AGENTS.md",
+          ".guide/contexts.json"
+        ],
+        "outputs": [
+          {
+            "kind": "changes",
+            "path": "src/PdfReader/wwwroot/music-crop.mjs",
+            "description": "Local ink detection, border crop, and internal blank-band compaction."
+          }
+        ],
+        "gates": [
+          {
+            "id": "music-real-score",
+            "label": "Installed Music view compacts a real score without errors",
+            "kind": "state",
+            "value": "task:music-perspective.done",
+            "required": true
+          }
+        ],
+        "lastRun": {
+          "at": "2026-07-24T10:59:29Z",
+          "command": "scripts/install_windows_app.sh and installed --smoke",
+          "success": true,
+          "evidence": "Ten Canvas/music tests and all .NET tests passed. The installed real-score smoke confirmed all 16 pages received crop plans, compacted the visible/nearby rasters, reduced the first page height, then reverified Horizontal, Vertical, zoom, and pan with no crash log. UI Automation invoked and selected Music."
+        }
+      },
+      {
         "id": "install",
         "name": "Install",
         "description": "Publish the native executable and direct desktop shortcut.",
@@ -126,7 +164,7 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:50:18Z",
+          "at": "2026-07-24T10:59:29Z",
           "command": "scripts/install_windows_app.sh",
           "success": true,
           "evidence": "Published the Canvas branch and refreshed PDF Reader.lnk while retaining its direct native executable target."
@@ -163,10 +201,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:50:18Z",
+          "at": "2026-07-24T10:59:29Z",
           "command": "published real-PDF Canvas smoke",
           "success": true,
-          "evidence": "The real 16-page PDF rendered through local PDF.js; the installed smoke verified both perspective modes, page ordering in each mode, Canvas output, 200% zoom, two-axis pan state, exit code 0, and no crash log."
+          "evidence": "The real 16-page score rendered through local PDF.js; the installed smoke verified Music compaction plus both standard perspectives, page ordering, Canvas output, 200% zoom, two-axis pan, exit code 0, and no crash log."
         }
       },
       {

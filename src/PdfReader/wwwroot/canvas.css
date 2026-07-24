@@ -51,6 +51,12 @@ body {
   flex-direction: column;
 }
 
+#surface[data-perspective="music"] {
+  flex-direction: row;
+  gap: 8px;
+  padding: 12px;
+}
+
 #empty-state {
   display: flex;
   min-width: 320px;

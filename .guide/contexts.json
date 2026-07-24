@@ -18,17 +18,17 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The feature/canvas-navigation branch now has two working native perspective buttons. Horizontal places page 1 at the far left and later pages to the right; Vertical places page 1 at the top and later pages below. Switching preserves the current page, while zoom, bounded rendering, and grab-to-pan remain active.",
+          "body": "The feature/music-perspective branch adds a third Music button to Horizontal and Vertical. Music keeps pages left-to-right while locally cropping outer white borders and collapsing large internal horizontal blank bands. The transformation is reversible, preserves source PDFs, retains notation safety padding, and keeps bounded rendering/zoom/grab-to-pan.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:50:18Z"
+          "updatedAt": "2026-07-24T10:59:29Z"
         },
         {
           "id": "scope",
           "title": "Minimal Scope",
           "kind": "decisions",
-          "body": "Only local open, continuous Canvas display, zoom in, zoom out, reset, two-axis grab-to-pan, and reliable native window behavior belong in the baseline. No notes, annotations, WSL GUI launcher, or extra reader modes.",
+          "body": "Only local open, continuous Canvas display, Horizontal/Vertical/Music perspectives, zoom, two-axis grab-to-pan, and reliable native window behavior belong in the baseline. Music may transform only the view; it must never modify the PDF. No notes, annotations, WSL GUI launcher, or unrelated reader modes.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:40:53Z"
+          "updatedAt": "2026-07-24T10:59:29Z"
         },
         {
           "id": "desktop-constraint",

@@ -23,6 +23,11 @@ state.SetPerspective(CanvasPerspective.Horizontal);
 Check(
     state.Perspective == CanvasPerspective.Horizontal,
     "Canvas can switch back to the horizontal perspective.");
+state.SetPerspective(CanvasPerspective.Music);
+Check(
+    state.Perspective == CanvasPerspective.Music,
+    "Canvas can switch to the whitespace-compacted music perspective.");
+state.SetPerspective(CanvasPerspective.Horizontal);
 state.ZoomIn();
 Check(state.ZoomPercent == 120, "Zoom in advances one step.");
 state.ZoomOut();

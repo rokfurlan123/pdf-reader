@@ -3,7 +3,8 @@ namespace PdfReader;
 public enum CanvasPerspective
 {
     Horizontal,
-    Vertical
+    Vertical,
+    Music
 }
 
 public sealed class ReaderState
