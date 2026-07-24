@@ -18,17 +18,17 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "Music now minimizes all presentation space: locally cropped borders and large internal blank bands, zero inter-page gap, zero Canvas padding, no shadows/labels, and a white edge-to-edge surface. The transformation remains reversible and preserves source PDFs; current review is limited to checking that the aggressive minimum padding never clips notation.",
+          "body": "The stable Music view minimizes presentation space conservatively. The experiment/ultra-compact-music branch adds a separate Ultra button that ignores pale watermark noise and sparse bridges, crops individual systems to exact ink bounds, and flattens them into a zero-gap left-to-right ribbon. Both transformations are local, reversible views; current review is to compare Ultra with Music on varied scores.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T11:07:47Z"
+          "updatedAt": "2026-07-24T11:26:30Z"
         },
         {
           "id": "scope",
           "title": "Minimal Scope",
           "kind": "decisions",
-          "body": "Only local open, continuous Canvas display, Horizontal/Vertical/Music perspectives, zoom, two-axis grab-to-pan, and reliable native window behavior belong in the baseline. Music may transform only the view; it must never modify the PDF. No notes, annotations, WSL GUI launcher, or unrelated reader modes.",
+          "body": "Only local open, continuous Canvas display, Horizontal/Vertical/Music perspectives, the optional experimental Ultra ribbon, zoom, two-axis grab-to-pan, and reliable native window behavior belong in scope. Music and Ultra may transform only the view; they must never modify the PDF. No notes, annotations, WSL GUI launcher, or unrelated reader modes.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:59:29Z"
+          "updatedAt": "2026-07-24T11:26:30Z"
         },
         {
           "id": "desktop-constraint",

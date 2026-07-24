@@ -20,6 +20,8 @@ public sealed class MainForm : Form
         new("Vertical");
     private readonly ToolStripButton _musicPerspectiveButton =
         new("Music");
+    private readonly ToolStripButton _ultraPerspectiveButton =
+        new("Ultra");
     private readonly string? _initialPdf;
     private readonly bool _smokeMode;
     private bool _viewerReady;
@@ -107,6 +109,12 @@ public sealed class MainForm : Form
             "Trim empty borders and large blank bands for sheet music";
         _musicPerspectiveButton.Click += (_, _) =>
             SetPerspective(CanvasPerspective.Music);
+
+        _ultraPerspectiveButton.CheckOnClick = false;
+        _ultraPerspectiveButton.ToolTipText =
+            "Flatten individually cropped music systems into one tight ribbon";
+        _ultraPerspectiveButton.Click += (_, _) =>
+            SetPerspective(CanvasPerspective.Ultra);
         UpdatePerspectiveButtons();
 
         _statusLabel.Text = "Open a local PDF";
@@ -123,6 +131,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(_horizontalPerspectiveButton);
         toolbar.Items.Add(_verticalPerspectiveButton);
         toolbar.Items.Add(_musicPerspectiveButton);
+        toolbar.Items.Add(_ultraPerspectiveButton);
         toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(_statusLabel);
         return toolbar;
@@ -277,8 +286,13 @@ public sealed class MainForm : Form
                         $"{root.GetProperty("pages").GetInt32()} pages…";
                     break;
                 case "music-ready":
+                    var musicPerspective =
+                        root.TryGetProperty("perspective", out var readyPerspective)
+                            ? readyPerspective.GetString()
+                            : "music";
                     _statusLabel.Text =
-                        $"{root.GetProperty("pages").GetInt32()} pages · Music ready";
+                        $"{root.GetProperty("pages").GetInt32()} pages · " +
+                        $"{(musicPerspective == "ultra" ? "Ultra" : "Music")} ready";
                     break;
                 case "error":
                     Fail(root.GetProperty("message").GetString() ??
@@ -353,6 +367,58 @@ public sealed class MainForm : Form
             {
                 throw new InvalidOperationException(
                     $"Music perspective was not compacted: {musicState}");
+            }
+
+            _state.SetPerspective(CanvasPerspective.Ultra);
+            ApplyPerspective();
+            JsonElement ultraState = default;
+            var ultraVerified = false;
+            for (var attempt = 0; attempt < 30; attempt++)
+            {
+                await Task.Delay(100);
+                ultraState = await GetCanvasStateAsync();
+                ultraVerified =
+                    ultraState.GetProperty("perspective").GetString() ==
+                    "ultra" &&
+                    ultraState.GetProperty("pagesLeftToRight").GetBoolean() &&
+                    ultraState.GetProperty("musicAnalyzedPages").GetInt32() ==
+                    ultraState.GetProperty("pageCount").GetInt32() &&
+                    ultraState.GetProperty("ultraCompactedPages").GetInt32() >
+                    0 &&
+                    ultraState.GetProperty("ultraSystemCount").GetInt32() >
+                    ultraState.GetProperty("pageCount").GetInt32() &&
+                    ultraState.GetProperty("ultraSystemCount").GetInt32() >
+                    ultraState.GetProperty("musicSystemCount").GetInt32() &&
+                    ultraState.GetProperty("ultraReducedHeightPages")
+                        .GetInt32() >
+                    0 &&
+                    ultraState.GetProperty("ultraRibbonWidth").GetDouble() <
+                    ultraState.GetProperty("untrimmedRibbonWidth")
+                        .GetDouble() &&
+                    Math.Abs(
+                        ultraState.GetProperty("surfaceGap").GetDouble()) <
+                    0.001 &&
+                    Math.Abs(
+                        ultraState.GetProperty("surfacePaddingLeft")
+                            .GetDouble()) <
+                    0.001 &&
+                    ultraState.GetProperty("viewportBackgroundColor")
+                        .GetString() ==
+                    "rgb(255, 255, 255)" &&
+                    ultraState.GetProperty("firstPageDisplayedHeight")
+                        .GetDouble() <
+                    musicState.GetProperty("firstPageDisplayedHeight")
+                        .GetDouble() +
+                    0.001;
+                if (ultraVerified)
+                {
+                    break;
+                }
+            }
+            if (!ultraVerified)
+            {
+                throw new InvalidOperationException(
+                    $"Ultra perspective was not more compact: {ultraState}");
             }
 
             _state.SetPerspective(CanvasPerspective.Horizontal);
@@ -457,6 +523,7 @@ public sealed class MainForm : Form
         {
             CanvasPerspective.Vertical => "vertical",
             CanvasPerspective.Music => "music",
+            CanvasPerspective.Ultra => "ultra",
             _ => "horizontal"
         };
         _ = _viewer.CoreWebView2.ExecuteScriptAsync(
@@ -471,6 +538,8 @@ public sealed class MainForm : Form
             _state.Perspective == CanvasPerspective.Vertical;
         _musicPerspectiveButton.Checked =
             _state.Perspective == CanvasPerspective.Music;
+        _ultraPerspectiveButton.Checked =
+            _state.Perspective == CanvasPerspective.Ultra;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs eventArgs)

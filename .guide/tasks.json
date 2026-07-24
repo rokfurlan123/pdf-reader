@@ -93,13 +93,22 @@
       "updatedAt": "2026-07-24T11:07:47Z"
     },
     {
+      "id": "ultra-music-ribbon",
+      "title": "Experiment with an ultra-compact music ribbon",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "Ultra uses stricter local ink analysis to ignore pale watermark noise and sparse row bridges, crops each detected system to exact ink bounds, and flattens the systems left-to-right with no presentation gap.",
+      "createdAt": "2026-07-24T11:26:30Z",
+      "updatedAt": "2026-07-24T11:26:30Z"
+    },
+    {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use the edge-to-edge Music view with the real score and confirm the new minimum safety padding does not clip any notation.",
+      "nextStep": "Compare Music and experimental Ultra on more scores; use Music when low-contrast notation should be preserved conservatively and Ultra when the tightest possible left-to-right system ribbon is preferred.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T11:07:47Z"
+      "updatedAt": "2026-07-24T11:26:30Z"
     }
   ]
 }

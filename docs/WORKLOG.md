@@ -69,3 +69,14 @@
 - Kept these aggressive rules isolated to Music; Horizontal and Vertical retain their normal Canvas background and page separation.
 - Tightened the crop tests to assert compact output dimensions and extended the installed smoke to inspect computed styles for exactly zero gap/padding and a white viewport.
 - Rebuilt with 0 warnings and 0 errors. Ten Canvas/music tests, all .NET tests, and the real-score edge-to-edge Music smoke passed without a crash log.
+
+## 2026-07-24 — Ultra-compact music experiment
+
+- Committed and pushed the accepted edge-to-edge Music work as `2bcfa05`, then created `experiment/ultra-compact-music` from that exact commit so the conservative Music behavior remains available.
+- Added a fourth native `Ultra` perspective button rather than replacing Music.
+- Added a second, more aggressive local analysis plan. Ultra ignores pale watermark pixels and sparse row bridges while finding systems, but Music keeps its existing safer threshold.
+- Ultra removes all safety padding from its own output, measures the exact ink bounds of every detected system, and concatenates those systems left-to-right. Pages remain in source order, page ribbons have zero gap, and the viewport stays white with no page chrome.
+- Kept the source PDF immutable and retained the two-render queue, nearby-page scheduling, normalized crop-plan reuse, stale-render cancellation, and 12-raster memory bound.
+- Added tests for per-system bounds, exact normalized scaling, pale-watermark filtering, and sparse-bridge filtering. The Canvas/music suite now contains 13 tests; all .NET state and PDF validation tests also pass.
+- The final Release build completed with 0 warnings and 0 errors. The installed real-score smoke passed with exit code 0 and no new crash entry after verifying all 16 pages were analyzed, Ultra found more systems than Music, the ribbon became shorter and narrower than its untrimmed equivalent, computed gap/padding were zero, the background was white, and Horizontal/Vertical/200% zoom/two-axis pan still worked.
+- Verified the desktop shortcut still targets `C:\Users\rocky\AppData\Local\Programs\PDF Reader\PdfReader.exe`, opened the real score through that exact target, invoked the actual installed `Ultra` button through Windows UI Automation, confirmed its selected state, and visually inspected the captured one-row score ribbon.

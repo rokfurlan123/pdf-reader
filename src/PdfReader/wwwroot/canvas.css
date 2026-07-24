@@ -31,7 +31,8 @@ body {
   cursor: grabbing;
 }
 
-#viewport[data-perspective="music"] {
+#viewport[data-perspective="music"],
+#viewport[data-perspective="ultra"] {
   background: #fff;
 }
 
@@ -55,19 +56,23 @@ body {
   flex-direction: column;
 }
 
-#surface[data-perspective="music"] {
+#surface[data-perspective="music"],
+#surface[data-perspective="ultra"] {
   flex-direction: row;
   align-items: flex-start;
   gap: 0;
   padding: 0;
 }
 
-#surface[data-perspective="music"] .page {
+#surface[data-perspective="music"] .page,
+#surface[data-perspective="ultra"] .page {
   box-shadow: none;
 }
 
 #surface[data-perspective="music"] .page::after,
-#surface[data-perspective="music"] .page-number {
+#surface[data-perspective="music"] .page-number,
+#surface[data-perspective="ultra"] .page::after,
+#surface[data-perspective="ultra"] .page-number {
   display: none;
 }
 
