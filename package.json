@@ -1,0 +1,13 @@
+{
+  "name": "pdf-reader-canvas-assets",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Build-time assets and tests for the local PDF Canvas.",
+  "scripts": {
+    "vendor:pdfjs": "node tools/vendor_pdfjs.mjs",
+    "test:canvas": "node --test tests/canvas/*.test.mjs"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "6.1.200"
+  }
+}

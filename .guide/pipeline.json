@@ -1,7 +1,7 @@
 {
   "version": 1,
   "projectPath": "/home/rokdbest/projects/pdf-reader",
-  "updatedAt": "2026-07-24T10:25:07Z",
+  "updatedAt": "2026-07-24T10:40:53Z",
   "pipeline": {
     "id": "simple-pdf-reader",
     "name": "Simple PDF Reader delivery",
@@ -58,6 +58,44 @@
         }
       },
       {
+        "id": "canvas",
+        "name": "Canvas navigation",
+        "description": "Build the continuous page Canvas, responsive zoom, and click-drag panning.",
+        "status": "done",
+        "action": {
+          "type": "agent",
+          "label": "Build and test Canvas navigation",
+          "command": "",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          "AGENTS.md",
+          ".guide/contexts.json"
+        ],
+        "outputs": [
+          {
+            "kind": "changes",
+            "path": "src/PdfReader/wwwroot",
+            "description": "Local PDF.js Canvas, bounded page rendering, zoom, and grab-to-pan."
+          }
+        ],
+        "gates": [
+          {
+            "id": "canvas-smoke",
+            "label": "Real PDF renders, zooms, and pans on the installed Canvas",
+            "kind": "state",
+            "value": "task:grab-to-pan.done",
+            "required": true
+          }
+        ],
+        "lastRun": {
+          "at": "2026-07-24T10:40:53Z",
+          "command": "scripts/build_windows.sh and installed --smoke",
+          "success": true,
+          "evidence": "Four Canvas model tests and all .NET tests passed; the installed real-PDF smoke verified rendered pages, 200% Canvas zoom, horizontal/vertical overflow, and nonzero two-axis pan state without a crash log."
+        }
+      },
+      {
         "id": "install",
         "name": "Install",
         "description": "Publish the native executable and direct desktop shortcut.",
@@ -88,10 +126,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:25:07Z",
+          "at": "2026-07-24T10:40:53Z",
           "command": "scripts/install_windows_app.sh",
           "success": true,
-          "evidence": "Published PdfReader.exe and created PDF Reader.lnk targeting that executable directly."
+          "evidence": "Published the Canvas branch and refreshed PDF Reader.lnk while retaining its direct native executable target."
         }
       },
       {
@@ -125,10 +163,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:25:07Z",
-          "command": "published real-PDF smoke and PDF Reader.lnk launch",
+          "at": "2026-07-24T10:40:53Z",
+          "command": "published real-PDF Canvas smoke",
           "success": true,
-          "evidence": "The real 16-page PDF completed WebView2 navigation/zoom with exit code 0 and no crash log; the desktop shortcut then created a visible native PDF Reader window."
+          "evidence": "The real 16-page PDF rendered through local PDF.js; the installed smoke verified Canvas page output, 200% zoom, pan state, exit code 0, and no crash log."
         }
       },
       {

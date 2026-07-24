@@ -48,13 +48,40 @@
       "updatedAt": "2026-07-24T10:25:07Z"
     },
     {
+      "id": "continuous-canvas",
+      "title": "Render PDF pages on a continuous Canvas",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "The browser PDF chrome was replaced with a local PDF.js Canvas that lays out all pages and rasterizes only the visible/nearby set.",
+      "createdAt": "2026-07-24T10:40:53Z",
+      "updatedAt": "2026-07-24T10:40:53Z"
+    },
+    {
+      "id": "canvas-zoom",
+      "title": "Zoom the PDF Canvas around the viewport center",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "Native controls now change page layout/raster scale from 25% to 400%, preserve the reading center, cancel stale renders, and show the current percentage.",
+      "createdAt": "2026-07-24T10:40:53Z",
+      "updatedAt": "2026-07-24T10:40:53Z"
+    },
+    {
+      "id": "grab-to-pan",
+      "title": "Hold click and grab the Canvas to move it",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "Primary-button pointer capture, grab/grabbing cursors, and two-axis inverse pointer-to-scroll movement are implemented and model-tested.",
+      "createdAt": "2026-07-24T10:40:53Z",
+      "updatedAt": "2026-07-24T10:40:53Z"
+    },
+    {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use the visible installed app normally and record only concrete usability changes after the clean baseline is confirmed.",
+      "nextStep": "Use the installed Canvas build with the real PDF and review the page look, native zoom controls, and physical hold-click grab gesture.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T10:25:07Z"
+      "updatedAt": "2026-07-24T10:40:53Z"
     }
   ]
 }

@@ -18,3 +18,14 @@
 - The published app opened the real 16-page PDF, completed WebView2 PDF navigation plus zoom in/out, exited with code 0, and produced no crash log.
 - Launched the exact desktop shortcut separately and verified that it created a visible `PDF Reader` window before closing the test instance normally.
 - The shortcut test exposed a WebView2 initialization-cancellation exception when a user closes immediately during startup. The app now treats shutdown cancellation as normal instead of writing a false crash report.
+
+## 2026-07-24 — Canvas navigation branch
+
+- Created `feature/canvas-navigation` from the clean native baseline.
+- Replaced the embedded browser PDF toolbar/viewer with a local PDF.js 6.1.200 page renderer hosted inside the existing native Windows window.
+- Added a continuous centered page Canvas with page shadows, wide zoom overflow, and no browser PDF chrome.
+- Added center-preserving 25%-400% zoom driven by the native toolbar. Zoom cancels stale work and rerenders the useful page set at the settled scale.
+- Added primary-button pointer capture with grab/grabbing feedback and two-axis inverse drag scrolling.
+- Kept document work bounded: only visible/nearby pages enter a two-render queue and at most 12 completed page rasters stay resident.
+- Added four Node tests for scale bounds, inverse drag motion, scroll clamping, and zoom-center restoration. Existing .NET PDF/zoom tests continue to pass.
+- Built with 0 warnings and 0 errors, published the branch, and ran the installed application against the real 16-page PDF. The smoke verified rendered Canvas pages, 200% zoom, horizontal and vertical overflow, nonzero two-axis pan positions, exit code 0, and no crash log.

@@ -18,17 +18,17 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The clean native baseline is built, tested, published, desktop-launched, and real-PDF smoke-tested. Complete hands-on reading review before adding anything else.",
+          "body": "The feature/canvas-navigation branch replaces browser PDF chrome with a local continuous Canvas, center-preserving native zoom, bounded visible-page rendering, and primary-button grab-to-pan. Complete hands-on gesture and page-look review before adding anything else.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:25:07Z"
+          "updatedAt": "2026-07-24T10:40:53Z"
         },
         {
           "id": "scope",
           "title": "Minimal Scope",
           "kind": "decisions",
-          "body": "Only local open, PDF display, zoom in, zoom out, reset, and reliable native window behavior belong in the baseline. No notes, annotations, custom compositor, WSL GUI launcher, or extra reader modes.",
+          "body": "Only local open, continuous Canvas display, zoom in, zoom out, reset, two-axis grab-to-pan, and reliable native window behavior belong in the baseline. No notes, annotations, WSL GUI launcher, or extra reader modes.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:25:07Z"
+          "updatedAt": "2026-07-24T10:40:53Z"
         },
         {
           "id": "desktop-constraint",

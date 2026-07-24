@@ -3,17 +3,25 @@
 A deliberately small Windows-native desktop application:
 
 - open a local PDF;
-- read it in a single native window;
-- zoom in, zoom out, or reset to 100%.
+- read its pages on a clean continuous Canvas;
+- zoom in, zoom out, or reset to 100%;
+- hold the primary mouse button and drag to grab the Canvas in either axis.
 
 Source and project records stay in WSL. Windows .NET is used only for the
 required Windows build, test, publish, and launch workflow.
+
+The Canvas uses a pinned local PDF.js renderer. PDFs never leave the computer.
+Only visible and nearby pages rasterize, and no more than 12 page rasters stay
+in memory.
 
 ## Build and test
 
 ```sh
 scripts/build_windows.sh
 ```
+
+This restores the pinned PDF.js build assets, runs the Canvas model tests,
+builds the .NET application, and runs the .NET PDF/zoom tests.
 
 ## Install
 

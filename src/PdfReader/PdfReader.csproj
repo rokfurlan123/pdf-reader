@@ -12,4 +12,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="wwwroot\**\*"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="EnsurePdfJsAssets" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('wwwroot\vendor\pdfjs\build\pdf.mjs')"
+           Text="PDF.js assets are missing. Run npm ci and npm run vendor:pdfjs." />
+  </Target>
 </Project>

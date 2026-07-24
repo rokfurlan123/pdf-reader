@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -5,6 +7,9 @@ namespace PdfReader;
 
 public sealed class MainForm : Form
 {
+    private const string AppHost = "app.pdfreader";
+    private const string DocumentHost = "document.pdfreader";
+
     private readonly ReaderState _state = new();
     private readonly WebView2 _viewer = new();
     private readonly ToolStripLabel _zoomLabel = new();
@@ -12,8 +17,11 @@ public sealed class MainForm : Form
     private readonly string? _initialPdf;
     private readonly bool _smokeMode;
     private bool _viewerReady;
-    private string? _pendingPdf;
+    private bool _canvasReady;
+    private bool _documentMappingSet;
+    private bool _smokeRunning;
     private bool _isClosing;
+    private string? _pendingPdf;
 
     public MainForm(string? initialPdf, bool smokeMode)
     {
@@ -24,12 +32,12 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(720, 520);
         ClientSize = new Size(1200, 820);
-        BackColor = Color.FromArgb(231, 234, 233);
+        BackColor = Color.FromArgb(223, 229, 226);
         KeyPreview = true;
 
         var toolbar = BuildToolbar();
         _viewer.Dock = DockStyle.Fill;
-        _viewer.BackColor = Color.FromArgb(231, 234, 233);
+        _viewer.BackColor = Color.FromArgb(223, 229, 226);
 
         Controls.Add(_viewer);
         Controls.Add(toolbar);
@@ -86,6 +94,7 @@ public sealed class MainForm : Form
         toolbar.Items.Add(zoomInButton);
         toolbar.Items.Add(resetButton);
         toolbar.Items.Add(new ToolStripSeparator());
+        toolbar.Items.Add(new ToolStripLabel("Canvas"));
         toolbar.Items.Add(_statusLabel);
         return toolbar;
     }
@@ -95,16 +104,34 @@ public sealed class MainForm : Form
         try
         {
             await _viewer.EnsureCoreWebView2Async();
+            if (_isClosing)
+            {
+                return;
+            }
+
             _viewerReady = true;
+            _viewer.ZoomFactor = 1;
             _viewer.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            _viewer.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
+            _viewer.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
+            _viewer.CoreWebView2.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            _viewer.CoreWebView2.WebMessageReceived += OnWebMessageReceived;
             _viewer.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
+
+            var assets = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            _viewer.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                AppHost,
+                assets,
+                CoreWebView2HostResourceAccessKind.DenyCors);
 
             var pdfToOpen = _pendingPdf ?? _initialPdf;
             _pendingPdf = null;
             if (!string.IsNullOrWhiteSpace(pdfToOpen))
             {
                 OpenPdf(pdfToOpen);
+            }
+            else
+            {
+                _viewer.CoreWebView2.Navigate($"https://{AppHost}/index.html");
             }
         }
         catch (Exception exception)
@@ -113,7 +140,7 @@ public sealed class MainForm : Form
             {
                 return;
             }
-            Fail($"The Windows PDF viewer could not start: {exception.Message}", exception);
+            Fail($"The PDF Canvas could not start: {exception.Message}", exception);
         }
     }
 
@@ -148,12 +175,29 @@ public sealed class MainForm : Form
             return;
         }
 
-        _pendingPdf = null;
+        var directory = Path.GetDirectoryName(fullPath)!;
+        if (_documentMappingSet)
+        {
+            _viewer.CoreWebView2.ClearVirtualHostNameToFolderMapping(
+                DocumentHost);
+        }
+        _viewer.CoreWebView2.SetVirtualHostNameToFolderMapping(
+            DocumentHost,
+            directory,
+            CoreWebView2HostResourceAccessKind.Allow);
+        _documentMappingSet = true;
+
+        _canvasReady = false;
         _state.ResetZoom();
-        ApplyZoom();
+        UpdateZoomLabel();
         Text = $"{Path.GetFileName(fullPath)} — PDF Reader";
-        _statusLabel.Text = "Loading…";
-        _viewer.Source = new Uri(fullPath);
+        _statusLabel.Text = "Loading PDF…";
+
+        var documentUrl =
+            $"https://{DocumentHost}/{Uri.EscapeDataString(Path.GetFileName(fullPath))}";
+        var viewerUrl =
+            $"https://{AppHost}/index.html?file={Uri.EscapeDataString(documentUrl)}";
+        _viewer.CoreWebView2.Navigate(viewerUrl);
     }
 
     private void OnNavigationCompleted(
@@ -162,20 +206,104 @@ public sealed class MainForm : Form
     {
         if (!eventArgs.IsSuccess)
         {
-            Fail($"The PDF could not be displayed ({eventArgs.WebErrorStatus}).");
-            return;
+            Fail($"The PDF Canvas could not load ({eventArgs.WebErrorStatus}).");
         }
+    }
 
-        _statusLabel.Text = "Ready";
-        if (_smokeMode)
+    private void OnWebMessageReceived(
+        object? sender,
+        CoreWebView2WebMessageReceivedEventArgs eventArgs)
+    {
+        try
         {
-            BeginInvoke(async () =>
+            using var message = JsonDocument.Parse(eventArgs.WebMessageAsJson);
+            var root = message.RootElement;
+            var type = root.GetProperty("type").GetString();
+
+            switch (type)
             {
-                ChangeZoom(_state.ZoomIn);
-                ChangeZoom(_state.ZoomOut);
-                await Task.Delay(350);
-                Close();
-            });
+                case "viewer-ready":
+                    _canvasReady = true;
+                    ApplyZoom();
+                    break;
+                case "document-loading":
+                    _statusLabel.Text = "Loading PDF…";
+                    break;
+                case "document-ready":
+                    _statusLabel.Text =
+                        $"Rendering {root.GetProperty("pages").GetInt32()} pages…";
+                    break;
+                case "document-loaded":
+                    var pages = root.GetProperty("pages").GetInt32();
+                    _statusLabel.Text = $"{pages} {(pages == 1 ? "page" : "pages")} · Ready";
+                    if (_smokeMode && !_smokeRunning)
+                    {
+                        _ = RunCanvasSmokeAsync();
+                    }
+                    break;
+                case "error":
+                    Fail(root.GetProperty("message").GetString() ??
+                         "The PDF Canvas reported an error.");
+                    break;
+            }
+        }
+        catch (Exception exception)
+        {
+            Fail($"The PDF Canvas returned an invalid response: {exception.Message}",
+                 exception);
+        }
+    }
+
+    private async Task RunCanvasSmokeAsync()
+    {
+        _smokeRunning = true;
+        try
+        {
+            _state.SetZoom(2);
+            ApplyZoom();
+            await Task.Delay(250);
+            await _viewer.CoreWebView2.ExecuteScriptAsync(
+                "window.pdfReader.panBy(75, 120)");
+
+            JsonElement canvasState = default;
+            var verified = false;
+            for (var attempt = 0; attempt < 20; attempt++)
+            {
+                await Task.Delay(100);
+                var stateJson = await _viewer.CoreWebView2.ExecuteScriptAsync(
+                    "window.pdfReader.getState()");
+                using var stateDocument = JsonDocument.Parse(stateJson);
+                canvasState = stateDocument.RootElement.Clone();
+
+                verified =
+                    canvasState.GetProperty("pageCount").GetInt32() > 0 &&
+                    canvasState.GetProperty("renderedPages").GetInt32() > 0 &&
+                    Math.Abs(canvasState.GetProperty("scale").GetDouble() - 2) <
+                    0.001 &&
+                    canvasState.GetProperty("scrollWidth").GetDouble() >
+                    canvasState.GetProperty("clientWidth").GetDouble() &&
+                    canvasState.GetProperty("scrollHeight").GetDouble() >
+                    canvasState.GetProperty("clientHeight").GetDouble() &&
+                    canvasState.GetProperty("scrollLeft").GetDouble() > 0 &&
+                    canvasState.GetProperty("scrollTop").GetDouble() > 0;
+                if (verified)
+                {
+                    break;
+                }
+            }
+
+            if (!verified)
+            {
+                throw new InvalidOperationException(
+                    $"Canvas smoke state was not valid: {canvasState}");
+            }
+
+            Environment.ExitCode = 0;
+            Close();
+        }
+        catch (Exception exception)
+        {
+            Fail($"Canvas zoom/pan smoke failed: {exception.Message}", exception);
         }
     }
 
@@ -187,8 +315,20 @@ public sealed class MainForm : Form
 
     private void ApplyZoom()
     {
+        UpdateZoomLabel();
+        if (!_canvasReady || _viewer.CoreWebView2 is null)
+        {
+            return;
+        }
+
+        var scale = _state.Zoom.ToString("0.####", CultureInfo.InvariantCulture);
+        _ = _viewer.CoreWebView2.ExecuteScriptAsync(
+            $"window.pdfReader.setZoom({scale})");
+    }
+
+    private void UpdateZoomLabel()
+    {
         _zoomLabel.Text = $"{_state.ZoomPercent}%";
-        _viewer.ZoomFactor = _state.Zoom;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs eventArgs)
