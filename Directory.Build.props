@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      The WebView2 package references its optional WPF adapter even in a
+      WinForms-only project. .NET 10 reports that unused adapter's WindowsBase
+      version as MSB3277; it does not affect the WinForms assemblies we ship.
+    -->
+    <MSBuildWarningsAsMessages>
+      $(MSBuildWarningsAsMessages);MSB3277
+    </MSBuildWarningsAsMessages>
+  </PropertyGroup>
+</Project>

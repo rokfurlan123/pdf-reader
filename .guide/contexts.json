@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "projectPath": "/home/rokdbest/projects/pdf-reader",
+  "groups": [
+    {
+      "id": "product",
+      "name": "Product direction",
+      "entries": [
+        {
+          "id": "end-goal",
+          "title": "End Goal",
+          "kind": "end_goal",
+          "body": "A very simple Windows desktop application that opens a local PDF, displays it reliably, and provides basic zoom controls.",
+          "createdAt": "2026-07-24T10:25:07Z",
+          "updatedAt": "2026-07-24T10:25:07Z"
+        },
+        {
+          "id": "current-focus",
+          "title": "Current Focus",
+          "kind": "current_focus",
+          "body": "The clean native baseline is built, tested, published, desktop-launched, and real-PDF smoke-tested. Complete hands-on reading review before adding anything else.",
+          "createdAt": "2026-07-24T10:25:07Z",
+          "updatedAt": "2026-07-24T10:25:07Z"
+        },
+        {
+          "id": "scope",
+          "title": "Minimal Scope",
+          "kind": "decisions",
+          "body": "Only local open, PDF display, zoom in, zoom out, reset, and reliable native window behavior belong in the baseline. No notes, annotations, custom compositor, WSL GUI launcher, or extra reader modes.",
+          "createdAt": "2026-07-24T10:25:07Z",
+          "updatedAt": "2026-07-24T10:25:07Z"
+        },
+        {
+          "id": "desktop-constraint",
+          "title": "Desktop launch constraint",
+          "kind": "constraints",
+          "body": "The Windows desktop shortcut must target a published Windows executable directly. It must never route the GUI launch through wsl.exe.",
+          "createdAt": "2026-07-24T10:25:07Z",
+          "updatedAt": "2026-07-24T10:25:07Z"
+        }
+      ]
+    }
+  ]
+}

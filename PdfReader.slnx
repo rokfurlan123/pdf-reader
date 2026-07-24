@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/PdfReader/PdfReader.csproj" />
+  <Project Path="tests/PdfReader.Tests/PdfReader.Tests.csproj" />
+</Solution>

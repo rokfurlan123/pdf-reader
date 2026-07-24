@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "projectPath": "/home/rokdbest/projects/pdf-reader",
+  "updatedAt": "2026-07-24T10:25:07Z",
+  "pipeline": {
+    "id": "simple-pdf-reader",
+    "name": "Simple PDF Reader delivery",
+    "description": "Build and prove the smallest reliable Windows-native local PDF reader.",
+    "status": "active",
+    "currentStageId": "review",
+    "inputs": [
+      {
+        "id": "project-context",
+        "label": "Project context",
+        "kind": "file",
+        "value": ".guide/contexts.json",
+        "required": true
+      }
+    ],
+    "environment": [],
+    "stages": [
+      {
+        "id": "foundation",
+        "name": "Foundation",
+        "description": "Create the native Windows application and PDF surface.",
+        "status": "done",
+        "action": {
+          "type": "agent",
+          "label": "Build native foundation",
+          "command": "",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          "AGENTS.md",
+          ".guide/contexts.json"
+        ],
+        "outputs": [
+          {
+            "kind": "changes",
+            "path": "src/PdfReader",
+            "description": "Minimal Windows Forms PDF reader."
+          }
+        ],
+        "gates": [
+          {
+            "id": "build-clean",
+            "label": "Release build has no errors or warnings",
+            "kind": "commandExitCode",
+            "value": "0",
+            "required": true
+          }
+        ],
+        "lastRun": {
+          "at": "2026-07-24T10:25:07Z",
+          "command": "scripts/build_windows.sh",
+          "success": true,
+          "evidence": "Release build completed with 0 warnings and 0 errors; all ReaderState and PdfFile tests passed."
+        }
+      },
+      {
+        "id": "install",
+        "name": "Install",
+        "description": "Publish the native executable and direct desktop shortcut.",
+        "status": "done",
+        "action": {
+          "type": "command",
+          "label": "Install Windows app",
+          "command": "scripts/install_windows_app.sh",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          "docs/WORKLOG.md"
+        ],
+        "outputs": [
+          {
+            "kind": "artifact",
+            "path": "%LOCALAPPDATA%/Programs/PDF Reader/PdfReader.exe",
+            "description": "Published Windows executable."
+          }
+        ],
+        "gates": [
+          {
+            "id": "shortcut-visible-window",
+            "label": "Desktop shortcut creates a visible window",
+            "kind": "state",
+            "value": "task:native-desktop-shortcut.done",
+            "required": true
+          }
+        ],
+        "lastRun": {
+          "at": "2026-07-24T10:25:07Z",
+          "command": "scripts/install_windows_app.sh",
+          "success": true,
+          "evidence": "Published PdfReader.exe and created PDF Reader.lnk targeting that executable directly."
+        }
+      },
+      {
+        "id": "verify",
+        "name": "Verify",
+        "description": "Prove the real published executable and shortcut.",
+        "status": "done",
+        "action": {
+          "type": "manual",
+          "label": "Run native launch smoke",
+          "command": "",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          "docs/WORKLOG.md"
+        ],
+        "outputs": [
+          {
+            "kind": "decision",
+            "path": "docs/WORKLOG.md",
+            "description": "Real-PDF and shortcut launch evidence."
+          }
+        ],
+        "gates": [
+          {
+            "id": "real-pdf-opens",
+            "label": "Published app opens a real PDF",
+            "kind": "state",
+            "value": "task:real-pdf-smoke.done",
+            "required": true
+          }
+        ],
+        "lastRun": {
+          "at": "2026-07-24T10:25:07Z",
+          "command": "published real-PDF smoke and PDF Reader.lnk launch",
+          "success": true,
+          "evidence": "The real 16-page PDF completed WebView2 navigation/zoom with exit code 0 and no crash log; the desktop shortcut then created a visible native PDF Reader window."
+        }
+      },
+      {
+        "id": "review",
+        "name": "Review",
+        "description": "Use the minimal reader normally before adding features.",
+        "status": "in_progress",
+        "action": {
+          "type": "manual",
+          "label": "Hands-on reading review",
+          "command": "",
+          "workingDirectory": "."
+        },
+        "requiredContext": [
+          ".guide/contexts.json",
+          "docs/WORKLOG.md"
+        ],
+        "outputs": [
+          {
+            "kind": "decision",
+            "path": "docs/WORKLOG.md",
+            "description": "Hands-on baseline acceptance."
+          }
+        ],
+        "gates": [
+          {
+            "id": "hands-on-accepted",
+            "label": "The basic reader is accepted hands-on",
+            "kind": "state",
+            "value": "task:hands-on-review.done",
+            "required": true
+          }
+        ],
+        "lastRun": null
+      }
+    ]
+  }
+}

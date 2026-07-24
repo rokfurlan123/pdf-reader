@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "projectPath": "/home/rokdbest/projects/pdf-reader",
+  "tasks": [
+    {
+      "id": "native-windows-foundation",
+      "title": "Create a minimal native Windows reader",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "Windows Forms and the installed WebView2 PDF runtime now provide one directly launched native window.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    },
+    {
+      "id": "open-local-pdf",
+      "title": "Open and display a local PDF",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "The native Open dialog validates the extension, file signature, and readability before showing the PDF.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    },
+    {
+      "id": "basic-zoom",
+      "title": "Add simple zoom controls",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "Zoom in, zoom out, reset, percentage display, bounds, buttons, and keyboard shortcuts are implemented.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    },
+    {
+      "id": "native-desktop-shortcut",
+      "title": "Install a working Windows desktop shortcut",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "PDF Reader.lnk targets the published Windows executable directly and has produced a verified visible window.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    },
+    {
+      "id": "real-pdf-smoke",
+      "title": "Open a real PDF through the published application",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "The published executable opened the real 16-page PDF, completed navigation and zoom, and exited without a crash log.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    },
+    {
+      "id": "hands-on-review",
+      "title": "Complete the hands-on reading review",
+      "status": "in_progress",
+      "priority": "high",
+      "nextStep": "Use the visible installed app normally and record only concrete usability changes after the clean baseline is confirmed.",
+      "createdAt": "2026-07-24T10:25:07Z",
+      "updatedAt": "2026-07-24T10:25:07Z"
+    }
+  ]
+}
