@@ -12,6 +12,17 @@ void Check(bool condition, string message)
 
 var state = new ReaderState();
 Check(state.ZoomPercent == 100, "Zoom starts at 100%.");
+Check(
+    state.Perspective == CanvasPerspective.Horizontal,
+    "Canvas starts in the horizontal perspective.");
+state.SetPerspective(CanvasPerspective.Vertical);
+Check(
+    state.Perspective == CanvasPerspective.Vertical,
+    "Canvas can switch to the vertical perspective.");
+state.SetPerspective(CanvasPerspective.Horizontal);
+Check(
+    state.Perspective == CanvasPerspective.Horizontal,
+    "Canvas can switch back to the horizontal perspective.");
 state.ZoomIn();
 Check(state.ZoomPercent == 120, "Zoom in advances one step.");
 state.ZoomOut();

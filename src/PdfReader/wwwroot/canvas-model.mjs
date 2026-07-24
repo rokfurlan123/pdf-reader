@@ -52,3 +52,9 @@ export function pagesAreLeftToRight(offsets) {
     (offset, index) => index === 0 || offset > offsets[index - 1],
   );
 }
+
+export function pagesAreTopToBottom(offsets) {
+  return offsets.every(
+    (offset, index) => index === 0 || offset > offsets[index - 1],
+  );
+}

@@ -1,5 +1,11 @@
 namespace PdfReader;
 
+public enum CanvasPerspective
+{
+    Horizontal,
+    Vertical
+}
+
 public sealed class ReaderState
 {
     public const double MinimumZoom = 0.25;
@@ -7,6 +13,9 @@ public sealed class ReaderState
     public const double ZoomStep = 1.2;
 
     public double Zoom { get; private set; } = 1.0;
+
+    public CanvasPerspective Perspective { get; private set; } =
+        CanvasPerspective.Horizontal;
 
     public int ZoomPercent => (int)Math.Round(Zoom * 100);
 
@@ -19,5 +28,10 @@ public sealed class ReaderState
     public void SetZoom(double zoom)
     {
         Zoom = Math.Clamp(zoom, MinimumZoom, MaximumZoom);
+    }
+
+    public void SetPerspective(CanvasPerspective perspective)
+    {
+        Perspective = perspective;
     }
 }

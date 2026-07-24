@@ -37,3 +37,13 @@
 - Kept horizontal and vertical grab-to-pan, center-preserving zoom, visible-page rasterization, and the 12-raster bound.
 - Added a page-offset ordering test and extended the installed real-PDF smoke to assert that page 1 is near the left edge and all later page offsets increase.
 - Rebuilt with 0 warnings and 0 errors. Five Canvas tests, all .NET tests, and the installed ordering/zoom/two-axis-pan smoke passed without a crash log.
+
+## 2026-07-24 — Two perspective buttons
+
+- Removed the misleading non-clickable `Canvas` toolbar label.
+- Added two real, mutually exclusive native buttons: `Horizontal` and `Vertical`.
+- Horizontal keeps page 1 at the far left and continues in document order to the right. Vertical keeps page 1 at the top and continues downward.
+- Perspective switching locates the page closest to the viewport center, reflows the Canvas, and recenters that page rather than jumping to an unrelated location.
+- Added perspective state tests and vertical ordering tests. The installed real-PDF smoke now switches to Vertical, verifies top-to-bottom ordering, switches back to Horizontal, verifies left-to-right ordering, then verifies zoom and two-axis pan.
+- Ran Windows UI Automation against the installed toolbar: it invoked the actual `Vertical` control and verified its selected state, then invoked `Horizontal` and verified the selection moved back.
+- Rebuilt with 0 warnings and 0 errors. Six Canvas tests, all .NET tests, and the expanded installed smoke passed without a crash log.

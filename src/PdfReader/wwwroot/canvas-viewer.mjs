@@ -2,6 +2,7 @@ import * as pdfjsLib from "./vendor/pdfjs/build/pdf.mjs";
 import {
   clampScale,
   pagesAreLeftToRight,
+  pagesAreTopToBottom,
   panFromDrag,
   scrollForCenterRatios,
   viewportCenterRatios,
@@ -17,6 +18,7 @@ const MAXIMUM_OUTPUT_SCALE = 2;
 
 let pdfDocument = null;
 let scale = 1;
+let perspective = "horizontal";
 let pages = [];
 let observer = null;
 let renderGeneration = 0;
@@ -257,6 +259,67 @@ function setZoom(nextScale) {
   return scale;
 }
 
+function closestPageToViewportCenter() {
+  if (pages.length === 0) {
+    return null;
+  }
+
+  const viewportRect = viewport.getBoundingClientRect();
+  const centerX = viewportRect.left + viewport.clientWidth / 2;
+  const centerY = viewportRect.top + viewport.clientHeight / 2;
+  let closest = pages[0];
+  let closestDistance = Number.POSITIVE_INFINITY;
+
+  for (const record of pages) {
+    const rect = record.element.getBoundingClientRect();
+    const horizontalDistance = rect.left + rect.width / 2 - centerX;
+    const verticalDistance = rect.top + rect.height / 2 - centerY;
+    const distance =
+      horizontalDistance * horizontalDistance +
+      verticalDistance * verticalDistance;
+    if (distance < closestDistance) {
+      closest = record;
+      closestDistance = distance;
+    }
+  }
+  return closest;
+}
+
+function centerPage(record) {
+  viewport.scrollTo({
+    left:
+      record.element.offsetLeft +
+      record.element.offsetWidth / 2 -
+      viewport.clientWidth / 2,
+    top:
+      record.element.offsetTop +
+      record.element.offsetHeight / 2 -
+      viewport.clientHeight / 2,
+    behavior: "auto",
+  });
+}
+
+function setPerspective(nextPerspective) {
+  const normalized =
+    nextPerspective === "vertical" ? "vertical" : "horizontal";
+  if (normalized === perspective) {
+    return perspective;
+  }
+
+  const anchor = closestPageToViewportCenter();
+  perspective = normalized;
+  surface.dataset.perspective = perspective;
+  requestAnimationFrame(() => {
+    if (anchor) {
+      centerPage(anchor);
+    } else {
+      viewport.scrollTo(0, 0);
+    }
+    createObserver();
+  });
+  return perspective;
+}
+
 function panBy(horizontal, vertical) {
   viewport.scrollBy({
     left: Number(horizontal) || 0,
@@ -266,11 +329,17 @@ function panBy(horizontal, vertical) {
 }
 
 function getState() {
-  const pageOffsets = pages.map((record) => record.element.offsetLeft);
+  const horizontalOffsets = pages.map(
+    (record) => record.element.offsetLeft,
+  );
+  const verticalOffsets = pages.map((record) => record.element.offsetTop);
   return {
     pageCount: pages.length,
-    pagesLeftToRight: pagesAreLeftToRight(pageOffsets),
-    firstPageLeft: pageOffsets[0] ?? 0,
+    perspective,
+    pagesLeftToRight: pagesAreLeftToRight(horizontalOffsets),
+    pagesTopToBottom: pagesAreTopToBottom(verticalOffsets),
+    firstPageLeft: horizontalOffsets[0] ?? 0,
+    firstPageTop: verticalOffsets[0] ?? 0,
     scale,
     renderedPages: pages.filter((record) => record.renderedScale === scale)
       .length,
@@ -327,6 +396,7 @@ viewport.addEventListener("pointercancel", endDrag);
 window.pdfReader = {
   getState,
   panBy,
+  setPerspective,
   setZoom,
 };
 

@@ -75,13 +75,22 @@
       "updatedAt": "2026-07-24T10:40:53Z"
     },
     {
+      "id": "perspective-buttons",
+      "title": "Add separate Horizontal and Vertical perspective buttons",
+      "status": "done",
+      "priority": "high",
+      "nextStep": "The non-clickable Canvas label was removed. Two mutually exclusive native buttons now reflow around the current page between a left-to-right strip and a top-to-bottom stack; installed UI Automation invoked and verified both selections.",
+      "createdAt": "2026-07-24T10:50:18Z",
+      "updatedAt": "2026-07-24T10:50:18Z"
+    },
+    {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use the installed horizontal Canvas build with the real PDF and review page-1-left ordering, native zoom controls, and the physical hold-click grab gesture.",
+      "nextStep": "Use both installed perspective buttons with the real PDF and review the smooth current-page-preserving reflow, native zoom controls, and physical hold-click grab gesture.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T10:45:54Z"
+      "updatedAt": "2026-07-24T10:50:18Z"
     }
   ]
 }

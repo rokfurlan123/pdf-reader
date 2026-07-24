@@ -37,11 +37,18 @@ body {
   min-width: 100%;
   height: max-content;
   min-height: 100%;
-  flex-direction: row;
   align-items: center;
   justify-content: flex-start;
   gap: 24px;
   padding: 32px 40px 48px;
+}
+
+#surface[data-perspective="horizontal"] {
+  flex-direction: row;
+}
+
+#surface[data-perspective="vertical"] {
+  flex-direction: column;
 }
 
 #empty-state {

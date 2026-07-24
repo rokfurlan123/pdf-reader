@@ -18,9 +18,9 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The feature/canvas-navigation branch now uses one horizontal PDF Canvas: page 1 is at the far left and all later pages continue to the right. Center-preserving zoom, bounded visible-page rendering, and primary-button grab-to-pan are implemented; complete hands-on review before adding anything else.",
+          "body": "The feature/canvas-navigation branch now has two working native perspective buttons. Horizontal places page 1 at the far left and later pages to the right; Vertical places page 1 at the top and later pages below. Switching preserves the current page, while zoom, bounded rendering, and grab-to-pan remain active.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:45:54Z"
+          "updatedAt": "2026-07-24T10:50:18Z"
         },
         {
           "id": "scope",

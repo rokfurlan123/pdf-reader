@@ -14,6 +14,10 @@ public sealed class MainForm : Form
     private readonly WebView2 _viewer = new();
     private readonly ToolStripLabel _zoomLabel = new();
     private readonly ToolStripLabel _statusLabel = new();
+    private readonly ToolStripButton _horizontalPerspectiveButton =
+        new("Horizontal");
+    private readonly ToolStripButton _verticalPerspectiveButton =
+        new("Vertical");
     private readonly string? _initialPdf;
     private readonly bool _smokeMode;
     private bool _viewerReady;
@@ -84,6 +88,19 @@ public sealed class MainForm : Form
         };
         resetButton.Click += (_, _) => ChangeZoom(_state.ResetZoom);
 
+        _horizontalPerspectiveButton.CheckOnClick = false;
+        _horizontalPerspectiveButton.ToolTipText =
+            "Place page 1 at the left and continue toward the right";
+        _horizontalPerspectiveButton.Click += (_, _) =>
+            SetPerspective(CanvasPerspective.Horizontal);
+
+        _verticalPerspectiveButton.CheckOnClick = false;
+        _verticalPerspectiveButton.ToolTipText =
+            "Place page 1 at the top and continue downward";
+        _verticalPerspectiveButton.Click += (_, _) =>
+            SetPerspective(CanvasPerspective.Vertical);
+        UpdatePerspectiveButtons();
+
         _statusLabel.Text = "Open a local PDF";
         _statusLabel.Margin = new Padding(12, 1, 0, 2);
 
@@ -94,7 +111,10 @@ public sealed class MainForm : Form
         toolbar.Items.Add(zoomInButton);
         toolbar.Items.Add(resetButton);
         toolbar.Items.Add(new ToolStripSeparator());
-        toolbar.Items.Add(new ToolStripLabel("Canvas"));
+        toolbar.Items.Add(new ToolStripLabel("Perspective:"));
+        toolbar.Items.Add(_horizontalPerspectiveButton);
+        toolbar.Items.Add(_verticalPerspectiveButton);
+        toolbar.Items.Add(new ToolStripSeparator());
         toolbar.Items.Add(_statusLabel);
         return toolbar;
     }
@@ -224,6 +244,7 @@ public sealed class MainForm : Form
             {
                 case "viewer-ready":
                     _canvasReady = true;
+                    ApplyPerspective();
                     ApplyZoom();
                     break;
                 case "document-loading":
@@ -259,6 +280,24 @@ public sealed class MainForm : Form
         _smokeRunning = true;
         try
         {
+            _state.SetPerspective(CanvasPerspective.Vertical);
+            ApplyPerspective();
+            await Task.Delay(250);
+            var verticalState = await GetCanvasStateAsync();
+            var verticalVerified =
+                verticalState.GetProperty("perspective").GetString() ==
+                "vertical" &&
+                verticalState.GetProperty("pagesTopToBottom").GetBoolean() &&
+                verticalState.GetProperty("firstPageTop").GetDouble() <= 50;
+            if (!verticalVerified)
+            {
+                throw new InvalidOperationException(
+                    $"Vertical perspective was not valid: {verticalState}");
+            }
+
+            _state.SetPerspective(CanvasPerspective.Horizontal);
+            ApplyPerspective();
+            await Task.Delay(250);
             _state.SetZoom(2);
             ApplyZoom();
             await Task.Delay(250);
@@ -270,13 +309,12 @@ public sealed class MainForm : Form
             for (var attempt = 0; attempt < 20; attempt++)
             {
                 await Task.Delay(100);
-                var stateJson = await _viewer.CoreWebView2.ExecuteScriptAsync(
-                    "window.pdfReader.getState()");
-                using var stateDocument = JsonDocument.Parse(stateJson);
-                canvasState = stateDocument.RootElement.Clone();
+                canvasState = await GetCanvasStateAsync();
 
                 verified =
                     canvasState.GetProperty("pageCount").GetInt32() > 0 &&
+                    canvasState.GetProperty("perspective").GetString() ==
+                    "horizontal" &&
                     canvasState.GetProperty("pagesLeftToRight").GetBoolean() &&
                     canvasState.GetProperty("firstPageLeft").GetDouble() <= 50 &&
                     canvasState.GetProperty("renderedPages").GetInt32() > 0 &&
@@ -309,6 +347,14 @@ public sealed class MainForm : Form
         }
     }
 
+    private async Task<JsonElement> GetCanvasStateAsync()
+    {
+        var stateJson = await _viewer.CoreWebView2.ExecuteScriptAsync(
+            "window.pdfReader.getState()");
+        using var stateDocument = JsonDocument.Parse(stateJson);
+        return stateDocument.RootElement.Clone();
+    }
+
     private void ChangeZoom(Action change)
     {
         change();
@@ -331,6 +377,36 @@ public sealed class MainForm : Form
     private void UpdateZoomLabel()
     {
         _zoomLabel.Text = $"{_state.ZoomPercent}%";
+    }
+
+    private void SetPerspective(CanvasPerspective perspective)
+    {
+        _state.SetPerspective(perspective);
+        ApplyPerspective();
+    }
+
+    private void ApplyPerspective()
+    {
+        UpdatePerspectiveButtons();
+        if (!_canvasReady || _viewer.CoreWebView2 is null)
+        {
+            return;
+        }
+
+        var perspective =
+            _state.Perspective == CanvasPerspective.Vertical
+                ? "vertical"
+                : "horizontal";
+        _ = _viewer.CoreWebView2.ExecuteScriptAsync(
+            $"window.pdfReader.setPerspective('{perspective}')");
+    }
+
+    private void UpdatePerspectiveButtons()
+    {
+        _horizontalPerspectiveButton.Checked =
+            _state.Perspective == CanvasPerspective.Horizontal;
+        _verticalPerspectiveButton.Checked =
+            _state.Perspective == CanvasPerspective.Vertical;
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs eventArgs)
