@@ -5,6 +5,7 @@ import {
   MAXIMUM_SCALE,
   MINIMUM_SCALE,
   clampScale,
+  pagesAreLeftToRight,
   panFromDrag,
   scrollForCenterRatios,
   viewportCenterRatios,
@@ -59,4 +60,9 @@ test("zoom center ratios restore the same document position", () => {
     ratios,
   );
   assert.deepEqual(after, { left: 650, top: 1500 });
+});
+
+test("page offsets must increase from page 1 toward the right", () => {
+  assert.equal(pagesAreLeftToRight([40, 676, 1312, 1948]), true);
+  assert.equal(pagesAreLeftToRight([40, 676, 500, 1948]), false);
 });

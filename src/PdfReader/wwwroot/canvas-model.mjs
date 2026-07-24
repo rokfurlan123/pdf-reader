@@ -46,3 +46,9 @@ export function scrollForCenterRatios(viewport, ratios) {
     ),
   };
 }
+
+export function pagesAreLeftToRight(offsets) {
+  return offsets.every(
+    (offset, index) => index === 0 || offset > offsets[index - 1],
+  );
+}

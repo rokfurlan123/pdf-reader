@@ -1,7 +1,7 @@
 {
   "version": 1,
   "projectPath": "/home/rokdbest/projects/pdf-reader",
-  "updatedAt": "2026-07-24T10:40:53Z",
+  "updatedAt": "2026-07-24T10:45:54Z",
   "pipeline": {
     "id": "simple-pdf-reader",
     "name": "Simple PDF Reader delivery",
@@ -89,10 +89,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:40:53Z",
+          "at": "2026-07-24T10:45:54Z",
           "command": "scripts/build_windows.sh and installed --smoke",
           "success": true,
-          "evidence": "Four Canvas model tests and all .NET tests passed; the installed real-PDF smoke verified rendered pages, 200% Canvas zoom, horizontal/vertical overflow, and nonzero two-axis pan state without a crash log."
+          "evidence": "Five Canvas model tests and all .NET tests passed; the installed real-PDF smoke verified page 1 leftmost, strictly increasing page offsets to the right, rendered output, 200% zoom, horizontal/vertical overflow, and nonzero two-axis pan state without a crash log."
         }
       },
       {
@@ -126,7 +126,7 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:40:53Z",
+          "at": "2026-07-24T10:45:54Z",
           "command": "scripts/install_windows_app.sh",
           "success": true,
           "evidence": "Published the Canvas branch and refreshed PDF Reader.lnk while retaining its direct native executable target."
@@ -163,10 +163,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T10:40:53Z",
+          "at": "2026-07-24T10:45:54Z",
           "command": "published real-PDF Canvas smoke",
           "success": true,
-          "evidence": "The real 16-page PDF rendered through local PDF.js; the installed smoke verified Canvas page output, 200% zoom, pan state, exit code 0, and no crash log."
+          "evidence": "The real 16-page PDF rendered through local PDF.js; the installed smoke verified page 1 at the left, every following page farther right, Canvas output, 200% zoom, two-axis pan state, exit code 0, and no crash log."
         }
       },
       {

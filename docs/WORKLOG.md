@@ -29,3 +29,11 @@
 - Kept document work bounded: only visible/nearby pages enter a two-render queue and at most 12 completed page rasters stay resident.
 - Added four Node tests for scale bounds, inverse drag motion, scroll clamping, and zoom-center restoration. Existing .NET PDF/zoom tests continue to pass.
 - Built with 0 warnings and 0 errors, published the branch, and ran the installed application against the real 16-page PDF. The smoke verified rendered Canvas pages, 200% zoom, horizontal and vertical overflow, nonzero two-axis pan positions, exit code 0, and no crash log.
+
+## 2026-07-24 — Left-to-right page strip
+
+- Corrected the Canvas layout from a vertical stack to one horizontal strip.
+- Page 1 now occupies the leftmost page position; pages 2 through the end continue strictly toward the right in document order.
+- Kept horizontal and vertical grab-to-pan, center-preserving zoom, visible-page rasterization, and the 12-raster bound.
+- Added a page-offset ordering test and extended the installed real-PDF smoke to assert that page 1 is near the left edge and all later page offsets increase.
+- Rebuilt with 0 warnings and 0 errors. Five Canvas tests, all .NET tests, and the installed ordering/zoom/two-axis-pan smoke passed without a crash log.

@@ -35,9 +35,11 @@ body {
   display: flex;
   width: max-content;
   min-width: 100%;
+  height: max-content;
   min-height: 100%;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   gap: 24px;
   padding: 32px 40px 48px;
 }

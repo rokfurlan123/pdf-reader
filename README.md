@@ -3,7 +3,8 @@
 A deliberately small Windows-native desktop application:
 
 - open a local PDF;
-- read its pages on a clean continuous Canvas;
+- read its pages on one continuous left-to-right Canvas, with page 1 at the
+  far left;
 - zoom in, zoom out, or reset to 100%;
 - hold the primary mouse button and drag to grab the Canvas in either axis.
 

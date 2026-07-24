@@ -277,6 +277,8 @@ public sealed class MainForm : Form
 
                 verified =
                     canvasState.GetProperty("pageCount").GetInt32() > 0 &&
+                    canvasState.GetProperty("pagesLeftToRight").GetBoolean() &&
+                    canvasState.GetProperty("firstPageLeft").GetDouble() <= 50 &&
                     canvasState.GetProperty("renderedPages").GetInt32() > 0 &&
                     Math.Abs(canvasState.GetProperty("scale").GetDouble() - 2) <
                     0.001 &&

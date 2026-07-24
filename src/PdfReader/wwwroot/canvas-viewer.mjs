@@ -1,6 +1,7 @@
 import * as pdfjsLib from "./vendor/pdfjs/build/pdf.mjs";
 import {
   clampScale,
+  pagesAreLeftToRight,
   panFromDrag,
   scrollForCenterRatios,
   viewportCenterRatios,
@@ -265,8 +266,11 @@ function panBy(horizontal, vertical) {
 }
 
 function getState() {
+  const pageOffsets = pages.map((record) => record.element.offsetLeft);
   return {
     pageCount: pages.length,
+    pagesLeftToRight: pagesAreLeftToRight(pageOffsets),
+    firstPageLeft: pageOffsets[0] ?? 0,
     scale,
     renderedPages: pages.filter((record) => record.renderedScale === scale)
       .length,

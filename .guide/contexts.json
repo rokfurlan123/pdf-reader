@@ -18,9 +18,9 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The feature/canvas-navigation branch replaces browser PDF chrome with a local continuous Canvas, center-preserving native zoom, bounded visible-page rendering, and primary-button grab-to-pan. Complete hands-on gesture and page-look review before adding anything else.",
+          "body": "The feature/canvas-navigation branch now uses one horizontal PDF Canvas: page 1 is at the far left and all later pages continue to the right. Center-preserving zoom, bounded visible-page rendering, and primary-button grab-to-pan are implemented; complete hands-on review before adding anything else.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:40:53Z"
+          "updatedAt": "2026-07-24T10:45:54Z"
         },
         {
           "id": "scope",

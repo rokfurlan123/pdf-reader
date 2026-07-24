@@ -52,9 +52,9 @@
       "title": "Render PDF pages on a continuous Canvas",
       "status": "done",
       "priority": "high",
-      "nextStep": "The browser PDF chrome was replaced with a local PDF.js Canvas that lays out all pages and rasterizes only the visible/nearby set.",
+      "nextStep": "The local PDF.js Canvas lays every page in one horizontal strip: page 1 is leftmost and document order continues toward the right, while only the visible/nearby set rasterizes.",
       "createdAt": "2026-07-24T10:40:53Z",
-      "updatedAt": "2026-07-24T10:40:53Z"
+      "updatedAt": "2026-07-24T10:45:54Z"
     },
     {
       "id": "canvas-zoom",
@@ -79,9 +79,9 @@
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use the installed Canvas build with the real PDF and review the page look, native zoom controls, and physical hold-click grab gesture.",
+      "nextStep": "Use the installed horizontal Canvas build with the real PDF and review page-1-left ordering, native zoom controls, and the physical hold-click grab gesture.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T10:40:53Z"
+      "updatedAt": "2026-07-24T10:45:54Z"
     }
   ]
 }
