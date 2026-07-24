@@ -71,7 +71,7 @@ export function detectMusicCrop(
   const rawBands = [];
   let bandStart = -1;
   let previousInkRow = -1;
-  const splitBlankRows = Math.max(24, Math.round(height * 0.025));
+  const splitBlankRows = Math.max(8, Math.round(height * 0.01));
 
   for (let y = 0; y < height; y += 1) {
     if (!inkRows[y]) {
@@ -87,8 +87,8 @@ export function detectMusicCrop(
   }
   rawBands.push({ top: bandStart, bottom: previousInkRow + 1 });
 
-  const horizontalPadding = Math.max(4, Math.round(width * 0.012));
-  const verticalPadding = Math.max(4, Math.round(height * 0.007));
+  const horizontalPadding = Math.max(1, Math.round(width * 0.003));
+  const verticalPadding = Math.max(1, Math.round(height * 0.0025));
   const left = Math.max(0, firstColumn - horizontalPadding);
   const right = Math.min(width, lastColumn + 1 + horizontalPadding);
   const bands = mergeExpandedBands(

@@ -19,7 +19,9 @@ in memory.
 
 Music perspective keeps the pages in a compact left-to-right strip. It analyzes
 the rendered pixels locally, crops white outer borders, and collapses large
-empty horizontal bands between musical systems. It never alters the PDF file.
+empty horizontal bands between musical systems. Music mode uses a white
+edge-to-edge surface with zero Canvas padding, zero page gap, and no page
+shadows or overlays. It never alters the PDF file.
 
 ## Build and test
 

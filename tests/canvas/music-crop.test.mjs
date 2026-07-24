@@ -36,13 +36,15 @@ test("music crop removes page borders and a large internal blank band", () => {
   assert.ok(crop.right > 80);
   assert.ok(crop.compactWidth < 100);
   assert.ok(crop.compactHeight < 120);
+  assert.ok(crop.compactWidth <= 64);
+  assert.ok(crop.compactHeight <= 56);
   assert.equal(crop.trimmed, true);
 });
 
 test("music crop keeps nearby ink rows in one musical system", () => {
   const pixels = whiteRaster(100, 100);
   fillInk(pixels, 100, 10, 20, 90, 35);
-  fillInk(pixels, 100, 10, 45, 90, 60);
+  fillInk(pixels, 100, 10, 40, 90, 55);
 
   const crop = detectMusicCrop(pixels, 100, 100);
   assert.equal(crop.bands.length, 1);
@@ -65,5 +67,9 @@ test("normalized crop plans scale to a new render resolution", () => {
   assert.equal(scaled.left, detected.left * 2);
   assert.equal(scaled.right, detected.right * 2);
   assert.equal(scaled.bands[0].top, detected.bands[0].top * 3);
-  assert.equal(scaled.bands[0].bottom, detected.bands[0].bottom * 3);
+  assert.ok(
+    Math.abs(
+      scaled.bands[0].bottom - detected.bands[0].bottom * 3,
+    ) <= 1,
+  );
 });

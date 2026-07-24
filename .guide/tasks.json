@@ -88,18 +88,18 @@
       "title": "Add a whitespace-compacted sheet-music perspective",
       "status": "done",
       "priority": "high",
-      "nextStep": "The third native Music button pre-analyzes every page with two bounded low-resolution workers, keeps pages left-to-right, crops white borders, collapses large internal blank bands, retains safety padding, and never modifies the PDF.",
+      "nextStep": "Music pre-analyzes every page, applies aggressive border/internal-band trimming, and presents the score on a white edge-to-edge surface with zero padding, zero page gap, and no shadows or overlays; the source PDF remains untouched.",
       "createdAt": "2026-07-24T10:59:29Z",
-      "updatedAt": "2026-07-24T10:59:29Z"
+      "updatedAt": "2026-07-24T11:07:47Z"
     },
     {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
       "status": "in_progress",
       "priority": "high",
-      "nextStep": "Use Horizontal, Vertical, and Music with the real score; review whether border/internal-gap trimming is aggressive enough without clipping notation.",
+      "nextStep": "Use the edge-to-edge Music view with the real score and confirm the new minimum safety padding does not clip any notation.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T10:59:29Z"
+      "updatedAt": "2026-07-24T11:07:47Z"
     }
   ]
 }

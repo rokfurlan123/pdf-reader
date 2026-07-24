@@ -329,6 +329,16 @@ public sealed class MainForm : Form
                     musicState.GetProperty("pageCount").GetInt32() &&
                     musicState.GetProperty("musicCompactedPages").GetInt32() >
                     0 &&
+                    Math.Abs(
+                        musicState.GetProperty("surfaceGap").GetDouble()) <
+                    0.001 &&
+                    Math.Abs(
+                        musicState.GetProperty("surfacePaddingLeft")
+                            .GetDouble()) <
+                    0.001 &&
+                    musicState.GetProperty("viewportBackgroundColor")
+                        .GetString() ==
+                    "rgb(255, 255, 255)" &&
                     musicState.GetProperty("firstPageDisplayedHeight")
                         .GetDouble() <
                     musicState.GetProperty("firstPageOriginalHeight")

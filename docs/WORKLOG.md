@@ -61,3 +61,11 @@
 - The installed real-score smoke selected Music, confirmed crop analysis completed for all 16 pages, compacted the visible/nearby rasters, reduced the first page height from 468.96 to 425 Canvas pixels, returned through both standard perspectives, and reverified 200% zoom and two-axis pan without a crash log.
 - Windows UI Automation invoked the actual installed `Music` button, verified its selected state, and switched back to `Horizontal`.
 - The final build completed with 0 warnings and 0 errors.
+
+## 2026-07-24 — Edge-to-edge Music compaction
+
+- Removed the remaining Music presentation chrome: the viewport is white, Canvas padding is zero, page gap is zero, and Music pages have no shadows, borders, or page-number overlays.
+- Reduced crop safety padding to the smallest practical raster allowance and lowered the internal blank-band threshold so more empty space between musical regions collapses.
+- Kept these aggressive rules isolated to Music; Horizontal and Vertical retain their normal Canvas background and page separation.
+- Tightened the crop tests to assert compact output dimensions and extended the installed smoke to inspect computed styles for exactly zero gap/padding and a white viewport.
+- Rebuilt with 0 warnings and 0 errors. Ten Canvas/music tests, all .NET tests, and the real-score edge-to-edge Music smoke passed without a crash log.

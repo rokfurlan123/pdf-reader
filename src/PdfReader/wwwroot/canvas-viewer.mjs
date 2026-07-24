@@ -471,6 +471,7 @@ function setPerspective(nextPerspective) {
     (perspective === "music") !== (normalized === "music");
   perspective = normalized;
   surface.dataset.perspective = perspective;
+  viewport.dataset.perspective = perspective;
   if (changesRasterKind) {
     renderGeneration += 1;
     renderQueue.length = 0;
@@ -522,6 +523,8 @@ function getState() {
   const verticalOffsets = pages.map((record) => record.element.offsetTop);
   const firstPageViewport =
     pages[0]?.page.getViewport({ scale }) ?? { height: 0 };
+  const surfaceStyle = window.getComputedStyle(surface);
+  const viewportStyle = window.getComputedStyle(viewport);
   return {
     pageCount: pages.length,
     perspective,
@@ -548,6 +551,10 @@ function getState() {
     ).length,
     firstPageOriginalHeight: firstPageViewport.height,
     firstPageDisplayedHeight: pages[0]?.element.offsetHeight ?? 0,
+    surfaceGap: Number.parseFloat(surfaceStyle.gap) || 0,
+    surfacePaddingLeft:
+      Number.parseFloat(surfaceStyle.paddingLeft) || 0,
+    viewportBackgroundColor: viewportStyle.backgroundColor,
     scrollLeft: viewport.scrollLeft,
     scrollTop: viewport.scrollTop,
     scrollWidth: viewport.scrollWidth,

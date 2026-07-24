@@ -31,6 +31,10 @@ body {
   cursor: grabbing;
 }
 
+#viewport[data-perspective="music"] {
+  background: #fff;
+}
+
 #surface {
   display: flex;
   width: max-content;
@@ -53,8 +57,18 @@ body {
 
 #surface[data-perspective="music"] {
   flex-direction: row;
-  gap: 8px;
-  padding: 12px;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+}
+
+#surface[data-perspective="music"] .page {
+  box-shadow: none;
+}
+
+#surface[data-perspective="music"] .page::after,
+#surface[data-perspective="music"] .page-number {
+  display: none;
 }
 
 #empty-state {

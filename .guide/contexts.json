@@ -18,9 +18,9 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The feature/music-perspective branch adds a third Music button to Horizontal and Vertical. Music keeps pages left-to-right while locally cropping outer white borders and collapsing large internal horizontal blank bands. The transformation is reversible, preserves source PDFs, retains notation safety padding, and keeps bounded rendering/zoom/grab-to-pan.",
+          "body": "Music now minimizes all presentation space: locally cropped borders and large internal blank bands, zero inter-page gap, zero Canvas padding, no shadows/labels, and a white edge-to-edge surface. The transformation remains reversible and preserves source PDFs; current review is limited to checking that the aggressive minimum padding never clips notation.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T10:59:29Z"
+          "updatedAt": "2026-07-24T11:07:47Z"
         },
         {
           "id": "scope",
