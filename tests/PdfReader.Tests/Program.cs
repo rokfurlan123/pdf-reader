@@ -27,10 +27,6 @@ state.SetPerspective(CanvasPerspective.Music);
 Check(
     state.Perspective == CanvasPerspective.Music,
     "Canvas can switch to the whitespace-compacted music perspective.");
-state.SetPerspective(CanvasPerspective.Ultra);
-Check(
-    state.Perspective == CanvasPerspective.Ultra,
-    "Canvas can switch to the ultra-compact music ribbon.");
 state.SetPerspective(CanvasPerspective.Horizontal);
 state.ZoomIn();
 Check(state.ZoomPercent == 120, "Zoom in advances one step.");

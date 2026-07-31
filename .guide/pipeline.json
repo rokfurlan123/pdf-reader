@@ -1,12 +1,12 @@
 {
   "version": 1,
   "projectPath": "/home/rokdbest/projects/pdf-reader",
-  "updatedAt": "2026-07-24T11:26:30Z",
+  "updatedAt": "2026-07-31T08:01:36Z",
   "pipeline": {
     "id": "simple-pdf-reader",
     "name": "Simple PDF Reader delivery",
     "description": "Build and prove the smallest reliable Windows-native local PDF reader.",
-    "status": "active",
+    "status": "done",
     "currentStageId": "review",
     "inputs": [
       {
@@ -134,44 +134,6 @@
         }
       },
       {
-        "id": "ultra",
-        "name": "Ultra music ribbon",
-        "description": "Experiment with exact per-system crops flattened into the tightest left-to-right ribbon.",
-        "status": "done",
-        "action": {
-          "type": "agent",
-          "label": "Build and verify Ultra compaction",
-          "command": "",
-          "workingDirectory": "."
-        },
-        "requiredContext": [
-          "AGENTS.md",
-          ".guide/contexts.json"
-        ],
-        "outputs": [
-          {
-            "kind": "changes",
-            "path": "src/PdfReader/wwwroot",
-            "description": "Aggressive watermark-resistant system detection and exact left-to-right ribbon rendering."
-          }
-        ],
-        "gates": [
-          {
-            "id": "ultra-real-score",
-            "label": "Installed Ultra view produces a tighter real-score ribbon without errors",
-            "kind": "state",
-            "value": "task:ultra-music-ribbon.done",
-            "required": true
-          }
-        ],
-        "lastRun": {
-          "at": "2026-07-24T11:26:30Z",
-          "command": "scripts/install_windows_app.sh and installed --smoke",
-          "success": true,
-          "evidence": "Thirteen Canvas/music tests and all .NET tests passed. The installed 16-page score smoke verified that Ultra detects more systems than Music, reduces system height, removes per-system horizontal waste, keeps zero gap/padding on white, and returns through standard perspective, zoom, and pan without a new crash entry."
-        }
-      },
-      {
         "id": "install",
         "name": "Install",
         "description": "Publish the native executable and direct desktop shortcut.",
@@ -202,10 +164,10 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T11:26:30Z",
+          "at": "2026-07-24T11:07:47Z",
           "command": "scripts/install_windows_app.sh",
           "success": true,
-          "evidence": "Published the experimental Ultra branch and refreshed PDF Reader.lnk while retaining its direct native executable target."
+          "evidence": "Published the Canvas branch and refreshed PDF Reader.lnk while retaining its direct native executable target."
         }
       },
       {
@@ -239,17 +201,17 @@
           }
         ],
         "lastRun": {
-          "at": "2026-07-24T11:26:30Z",
+          "at": "2026-07-24T11:07:47Z",
           "command": "published real-PDF Canvas smoke",
           "success": true,
-          "evidence": "The real 16-page score rendered through local PDF.js; the installed smoke verified Music and Ultra compaction plus both standard perspectives, page ordering, Canvas output, 200% zoom, two-axis pan, exit code 0, and no new crash entry. UI Automation invoked the installed Ultra button and verified its selected state."
+          "evidence": "The real 16-page score rendered through local PDF.js; the installed smoke verified Music compaction plus both standard perspectives, page ordering, Canvas output, 200% zoom, two-axis pan, exit code 0, and no crash log."
         }
       },
       {
         "id": "review",
         "name": "Review",
         "description": "Use the minimal reader normally before adding features.",
-        "status": "in_progress",
+        "status": "done",
         "action": {
           "type": "manual",
           "label": "Hands-on reading review",
@@ -276,7 +238,12 @@
             "required": true
           }
         ],
-        "lastRun": null
+        "lastRun": {
+          "at": "2026-07-31T08:01:36Z",
+          "command": "hands-on acceptance and commit approval",
+          "success": true,
+          "evidence": "The user confirmed the restored Music implementation works fine and approved documenting, committing, and pushing it. Ultra and the follow-up Music border-threshold experiment remain rejected. The restored application had already passed ten Canvas/music tests, all .NET tests, and the installed 16-page real-score smoke."
+        }
       }
     ]
   }

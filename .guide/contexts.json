@@ -18,17 +18,17 @@
           "id": "current-focus",
           "title": "Current Focus",
           "kind": "current_focus",
-          "body": "The stable Music view minimizes presentation space conservatively. The experiment/ultra-compact-music branch adds a separate Ultra button that ignores pale watermark noise and sparse bridges, crops individual systems to exact ink bounds, and flattens them into a zero-gap left-to-right ribbon. Both transformations are local, reversible views; current review is to compare Ultra with Music on varied scores.",
+          "body": "The restored edge-to-edge Music behavior from commit 2bcfa05 is accepted hands-on and approved for version control. Ultra and the follow-up watermark-resistant border experiment remain rejected as visually worse. Keep page order left-to-right, musical regions vertically ordered within each page, zero presentation gap/chrome, and the original conservative ink detection.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T11:26:30Z"
+          "updatedAt": "2026-07-31T08:01:36Z"
         },
         {
           "id": "scope",
           "title": "Minimal Scope",
           "kind": "decisions",
-          "body": "Only local open, continuous Canvas display, Horizontal/Vertical/Music perspectives, the optional experimental Ultra ribbon, zoom, two-axis grab-to-pan, and reliable native window behavior belong in scope. Music and Ultra may transform only the view; they must never modify the PDF. No notes, annotations, WSL GUI launcher, or unrelated reader modes.",
+          "body": "Only local open, continuous Canvas display, Horizontal/Vertical/Music perspectives, zoom, two-axis grab-to-pan, and reliable native window behavior belong in the baseline. Music may transform only the view; it must never modify the PDF. Ultra is explicitly out of scope after rejection. No notes, annotations, WSL GUI launcher, or unrelated reader modes.",
           "createdAt": "2026-07-24T10:25:07Z",
-          "updatedAt": "2026-07-24T11:26:30Z"
+          "updatedAt": "2026-07-30T14:22:48Z"
         },
         {
           "id": "desktop-constraint",

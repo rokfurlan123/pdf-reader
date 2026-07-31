@@ -70,13 +70,39 @@
 - Tightened the crop tests to assert compact output dimensions and extended the installed smoke to inspect computed styles for exactly zero gap/padding and a white viewport.
 - Rebuilt with 0 warnings and 0 errors. Ten Canvas/music tests, all .NET tests, and the real-score edge-to-edge Music smoke passed without a crash log.
 
-## 2026-07-24 — Ultra-compact music experiment
+## 2026-07-30 — Accepted state after rejected experiments
 
-- Committed and pushed the accepted edge-to-edge Music work as `2bcfa05`, then created `experiment/ultra-compact-music` from that exact commit so the conservative Music behavior remains available.
-- Added a fourth native `Ultra` perspective button rather than replacing Music.
-- Added a second, more aggressive local analysis plan. Ultra ignores pale watermark pixels and sparse row bridges while finding systems, but Music keeps its existing safer threshold.
-- Ultra removes all safety padding from its own output, measures the exact ink bounds of every detected system, and concatenates those systems left-to-right. Pages remain in source order, page ribbons have zero gap, and the viewport stays white with no page chrome.
-- Kept the source PDF immutable and retained the two-render queue, nearby-page scheduling, normalized crop-plan reuse, stale-render cancellation, and 12-raster memory bound.
-- Added tests for per-system bounds, exact normalized scaling, pale-watermark filtering, and sparse-bridge filtering. The Canvas/music suite now contains 13 tests; all .NET state and PDF validation tests also pass.
-- The final Release build completed with 0 warnings and 0 errors. The installed real-score smoke passed with exit code 0 and no new crash entry after verifying all 16 pages were analyzed, Ultra found more systems than Music, the ribbon became shorter and narrower than its untrimmed equivalent, computed gap/padding were zero, the background was white, and Horizontal/Vertical/200% zoom/two-axis pan still worked.
-- Verified the desktop shortcut still targets `C:\Users\rocky\AppData\Local\Programs\PDF Reader\PdfReader.exe`, opened the real score through that exact target, invoked the actual installed `Ultra` button through Windows UI Automation, confirmed its selected state, and visually inspected the captured one-row score ribbon.
+- Hands-on review rejected the `Ultra` perspective as visually unusable. The
+  horizontal system ribbon, fourth toolbar button, related state/rendering,
+  CSS, tests, tasks, and pipeline stage must not return unless explicitly
+  requested.
+- A follow-up attempt to reuse Ultra's watermark-resistant border detection in
+  the normal Music perspective also looked worse. That threshold/band change
+  was rejected too.
+- Restored the complete product and project-record state from accepted Music
+  commit `2bcfa05`. This is the reference behavior: page order stays
+  left-to-right, musical regions stay vertically ordered inside each page,
+  presentation gap/padding/chrome remain zero, and the original conservative
+  ink detection is retained.
+- Rebuilt and reinstalled the restored app. Ten Canvas/music tests, all .NET
+  tests, the installed 16-page real-score smoke, and Windows UI Automation
+  verification passed. The installed app had no Ultra control and Music was
+  selected successfully.
+- Important Git state: the checked-out branch is
+  `experiment/ultra-compact-music`, and its local/remote HEAD is pushed Ultra
+  commit `eafb858`. The intentionally dirty working tree reverses that commit
+  and restores the `2bcfa05` product state. These changes are not accidental.
+- Do not run `git reset --hard`, `git clean`, checkout over the changes, commit,
+  or push until the user explicitly chooses the next Git action. Start the next
+  session by reading this entry and `AGENTS.md`, then inspect `git status`.
+
+## 2026-07-31 — Restored Music accepted
+
+- The user confirmed the restored application works fine.
+- The accepted state remains the `2bcfa05` Music behavior with Ultra and the
+  later border-threshold experiment removed.
+- Hands-on review is complete. The user explicitly approved documenting,
+  committing, and pushing the working-tree restoration.
+- During final validation, the existing Linux npm tool was routinely updated
+  from 11.12.1 to 11.19.0 at `/home/rokdbest/.local/bin/npm`; project
+  dependencies and lockfiles were unchanged.

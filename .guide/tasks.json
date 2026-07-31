@@ -93,22 +93,22 @@
       "updatedAt": "2026-07-24T11:07:47Z"
     },
     {
-      "id": "ultra-music-ribbon",
-      "title": "Experiment with an ultra-compact music ribbon",
+      "id": "restore-accepted-music",
+      "title": "Reject Ultra and restore the accepted Music view",
       "status": "done",
       "priority": "high",
-      "nextStep": "Ultra uses stricter local ink analysis to ignore pale watermark noise and sparse row bridges, crops each detected system to exact ink bounds, and flattens the systems left-to-right with no presentation gap.",
-      "createdAt": "2026-07-24T11:26:30Z",
-      "updatedAt": "2026-07-24T11:26:30Z"
+      "nextStep": "Preserve the accepted 2bcfa05 product behavior. The restored app passed ten Canvas/music tests, all .NET tests, the installed real-score smoke, and hands-on review; commit and push approval was received on 2026-07-31.",
+      "createdAt": "2026-07-30T14:22:48Z",
+      "updatedAt": "2026-07-31T08:01:36Z"
     },
     {
       "id": "hands-on-review",
       "title": "Complete the hands-on reading review",
-      "status": "in_progress",
+      "status": "done",
       "priority": "high",
-      "nextStep": "Compare Music and experimental Ultra on more scores; use Music when low-contrast notation should be preserved conservatively and Ultra when the tightest possible left-to-right system ribbon is preferred.",
+      "nextStep": "The restored Music implementation is accepted. Do not revisit Ultra or the rejected border-threshold experiment unless explicitly requested.",
       "createdAt": "2026-07-24T10:25:07Z",
-      "updatedAt": "2026-07-24T11:26:30Z"
+      "updatedAt": "2026-07-31T08:01:36Z"
     }
   ]
 }

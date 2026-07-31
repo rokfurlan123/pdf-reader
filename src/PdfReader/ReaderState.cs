@@ -4,8 +4,7 @@ public enum CanvasPerspective
 {
     Horizontal,
     Vertical,
-    Music,
-    Ultra
+    Music
 }
 
 public sealed class ReaderState

@@ -21,7 +21,6 @@ const surface = document.querySelector("#surface");
 const MAXIMUM_RETAINED_RASTERS = 12;
 const MAXIMUM_OUTPUT_SCALE = 2;
 const MUSIC_ANALYSIS_SCALE = 0.6;
-const ULTRA_INK_THRESHOLD = 160;
 
 let pdfDocument = null;
 let scale = 1;
@@ -76,18 +75,14 @@ function pruneRasters() {
 
 function layoutRecord(record) {
   const pageViewport = record.page.getViewport({ scale });
-  const cropPlan =
-    perspective === "ultra" ? record.ultraCrop : record.musicCrop;
-  if (isCompactedPerspective(perspective) && cropPlan) {
+  if (perspective === "music" && record.musicCrop) {
     const crop = scaleMusicCrop(
-      cropPlan,
+      record.musicCrop,
       Math.ceil(pageViewport.width),
       Math.ceil(pageViewport.height),
     );
-    record.element.style.width =
-      `${perspective === "ultra" ? crop.ultraWidth : crop.compactWidth}px`;
-    record.element.style.height =
-      `${perspective === "ultra" ? crop.ultraHeight : crop.compactHeight}px`;
+    record.element.style.width = `${crop.compactWidth}px`;
+    record.element.style.height = `${crop.compactHeight}px`;
   } else {
     record.element.style.width = `${Math.ceil(pageViewport.width)}px`;
     record.element.style.height = `${Math.ceil(pageViewport.height)}px`;
@@ -95,13 +90,7 @@ function layoutRecord(record) {
 }
 
 function renderPerspective() {
-  return isCompactedPerspective(perspective)
-    ? perspective
-    : "standard";
-}
-
-function isCompactedPerspective(candidate) {
-  return candidate === "music" || candidate === "ultra";
+  return perspective === "music" ? "music" : "standard";
 }
 
 function queueRender(record) {
@@ -153,9 +142,9 @@ async function renderPage(record, generation) {
       MAXIMUM_OUTPUT_SCALE,
     );
     const renderCanvas =
-      targetPerspective === "standard"
-        ? record.canvas
-        : document.createElement("canvas");
+      targetPerspective === "music"
+        ? document.createElement("canvas")
+        : record.canvas;
     renderCanvas.width = Math.max(
       1,
       Math.floor(pageViewport.width * outputScale),
@@ -187,10 +176,8 @@ async function renderPage(record, generation) {
       return;
     }
 
-    if (targetPerspective !== "standard") {
-      const cropProperty =
-        targetPerspective === "ultra" ? "ultraCrop" : "musicCrop";
-      if (!record[cropProperty]) {
+    if (targetPerspective === "music") {
+      if (!record.musicCrop) {
         const raster = context.getImageData(
           0,
           0,
@@ -201,33 +188,20 @@ async function renderPage(record, generation) {
           raster.data,
           renderCanvas.width,
           renderCanvas.height,
-          targetPerspective === "ultra"
-            ? ULTRA_INK_THRESHOLD
-            : undefined,
         );
-        record[cropProperty] = normalizeMusicCrop(
+        record.musicCrop = normalizeMusicCrop(
           detected,
           renderCanvas.width,
           renderCanvas.height,
         );
       }
       const crop = scaleMusicCrop(
-        record[cropProperty],
+        record.musicCrop,
         renderCanvas.width,
         renderCanvas.height,
       );
-      record.canvas.width = Math.max(
-        1,
-        targetPerspective === "ultra"
-          ? crop.ultraWidth
-          : crop.compactWidth,
-      );
-      record.canvas.height = Math.max(
-        1,
-        targetPerspective === "ultra"
-          ? crop.ultraHeight
-          : crop.compactHeight,
-      );
+      record.canvas.width = Math.max(1, crop.compactWidth);
+      record.canvas.height = Math.max(1, crop.compactHeight);
       const compactContext = record.canvas.getContext("2d", { alpha: false });
       compactContext.fillStyle = "#fff";
       compactContext.fillRect(
@@ -236,37 +210,21 @@ async function renderPage(record, generation) {
         record.canvas.width,
         record.canvas.height,
       );
-      let destinationX = 0;
       let destinationY = 0;
       for (const band of crop.bands) {
-        const sourceTop =
-          targetPerspective === "ultra" ? band.ultraTop : band.top;
-        const bandHeight =
-          targetPerspective === "ultra"
-            ? band.ultraBottom - band.ultraTop
-            : band.bottom - band.top;
-        const sourceLeft =
-          targetPerspective === "ultra" ? band.left : crop.left;
-        const bandWidth =
-          targetPerspective === "ultra"
-            ? band.right - band.left
-            : crop.compactWidth;
+        const bandHeight = band.bottom - band.top;
         compactContext.drawImage(
           renderCanvas,
-          sourceLeft,
-          sourceTop,
-          bandWidth,
+          crop.left,
+          band.top,
+          crop.compactWidth,
           bandHeight,
-          destinationX,
-          targetPerspective === "ultra" ? 0 : destinationY,
-          bandWidth,
+          0,
+          destinationY,
+          crop.compactWidth,
           bandHeight,
         );
-        if (targetPerspective === "ultra") {
-          destinationX += bandWidth;
-        } else {
-          destinationY += bandHeight;
-        }
+        destinationY += bandHeight;
       }
       layoutRecord(record);
     }
@@ -354,7 +312,6 @@ async function loadDocument(documentUrl) {
       renderedScale: 0,
       renderedPerspective: null,
       musicCrop: null,
-      ultraCrop: null,
     };
     element.pageRecord = record;
     pages.push(record);
@@ -432,7 +389,7 @@ function centerPage(record) {
 }
 
 async function analyzeMusicPage(record) {
-  if (record.musicCrop && record.ultraCrop) {
+  if (record.musicCrop) {
     return;
   }
 
@@ -448,25 +405,11 @@ async function analyzeMusicPage(record) {
     viewport: pageViewport,
   }).promise;
   const raster = context.getImageData(0, 0, canvas.width, canvas.height);
-  if (!record.musicCrop) {
-    record.musicCrop = normalizeMusicCrop(
-      detectMusicCrop(raster.data, canvas.width, canvas.height),
-      canvas.width,
-      canvas.height,
-    );
-  }
-  if (!record.ultraCrop) {
-    record.ultraCrop = normalizeMusicCrop(
-      detectMusicCrop(
-        raster.data,
-        canvas.width,
-        canvas.height,
-        ULTRA_INK_THRESHOLD,
-      ),
-      canvas.width,
-      canvas.height,
-    );
-  }
+  record.musicCrop = normalizeMusicCrop(
+    detectMusicCrop(raster.data, canvas.width, canvas.height),
+    canvas.width,
+    canvas.height,
+  );
 }
 
 async function prepareMusicPerspective(anchor, preparationId) {
@@ -484,7 +427,7 @@ async function prepareMusicPerspective(anchor, preparationId) {
 
     if (
       preparationId !== musicPreparationId ||
-      !isCompactedPerspective(perspective)
+      perspective !== "music"
     ) {
       return;
     }
@@ -500,10 +443,7 @@ async function prepareMusicPerspective(anchor, preparationId) {
         viewport.scrollTo(0, 0);
       }
       createObserver();
-      postMessage("music-ready", {
-        pages: pages.length,
-        perspective,
-      });
+      postMessage("music-ready", { pages: pages.length });
     });
   } catch (error) {
     postMessage("error", {
@@ -513,7 +453,7 @@ async function prepareMusicPerspective(anchor, preparationId) {
 }
 
 function setPerspective(nextPerspective) {
-  const normalized = ["horizontal", "vertical", "music", "ultra"].includes(
+  const normalized = ["horizontal", "vertical", "music"].includes(
     nextPerspective,
   )
     ? nextPerspective
@@ -523,16 +463,12 @@ function setPerspective(nextPerspective) {
   }
 
   const anchor = closestPageToViewportCenter();
-  const previousPerspective = perspective;
   const enteringMusic =
-    !isCompactedPerspective(previousPerspective) &&
-    isCompactedPerspective(normalized);
+    perspective !== "music" && normalized === "music";
   const leavingMusic =
-    isCompactedPerspective(previousPerspective) &&
-    !isCompactedPerspective(normalized);
+    perspective === "music" && normalized !== "music";
   const changesRasterKind =
-    renderPerspective() !==
-    (isCompactedPerspective(normalized) ? normalized : "standard");
+    (perspective === "music") !== (normalized === "music");
   perspective = normalized;
   surface.dataset.perspective = perspective;
   viewport.dataset.perspective = perspective;
@@ -585,17 +521,6 @@ function getState() {
     (record) => record.element.offsetLeft,
   );
   const verticalOffsets = pages.map((record) => record.element.offsetTop);
-  const scalePlan = (record, plan) => {
-    const pageViewport = record.page.getViewport({ scale });
-    return scaleMusicCrop(
-      plan,
-      Math.ceil(pageViewport.width),
-      Math.ceil(pageViewport.height),
-    );
-  };
-  const ultraLayouts = pages
-    .filter((record) => record.ultraCrop)
-    .map((record) => scalePlan(record, record.ultraCrop));
   const firstPageViewport =
     pages[0]?.page.getViewport({ scale }) ?? { height: 0 };
   const surfaceStyle = window.getComputedStyle(surface);
@@ -618,48 +543,12 @@ function getState() {
         record.renderedPerspective === "music" &&
         record.musicCrop?.trimmed,
     ).length,
-    ultraCompactedPages: pages.filter(
-      (record) =>
-        record.renderedPerspective === "ultra" &&
-        record.ultraCrop?.trimmed,
-    ).length,
     musicPlannedPages: pages.filter(
       (record) => record.musicCrop?.trimmed,
     ).length,
     musicAnalyzedPages: pages.filter(
-      (record) => record.musicCrop && record.ultraCrop,
+      (record) => record.musicCrop,
     ).length,
-    musicSystemCount: pages.reduce(
-      (total, record) =>
-        total + (record.musicCrop?.bands.length ?? 0),
-      0,
-    ),
-    ultraSystemCount: pages.reduce(
-      (total, record) =>
-        total + (record.ultraCrop?.bands.length ?? 0),
-      0,
-    ),
-    ultraReducedHeightPages: pages.filter(
-      (record) => {
-        if (!record.musicCrop || !record.ultraCrop) {
-          return false;
-        }
-        const musicCrop = scalePlan(record, record.musicCrop);
-        const ultraCrop = scalePlan(record, record.ultraCrop);
-        return ultraCrop.ultraHeight < musicCrop.compactHeight;
-      },
-    ).length,
-    untrimmedRibbonWidth: ultraLayouts.reduce(
-      (total, crop) =>
-        total + crop.compactWidth * crop.bands.length,
-      0,
-    ),
-    ultraRibbonWidth: ultraLayouts.reduce(
-      (total, crop) => total + crop.ultraWidth,
-      0,
-    ),
-    firstPageMusicBands: pages[0]?.musicCrop?.bands.length ?? 0,
-    firstPageUltraBands: pages[0]?.ultraCrop?.bands.length ?? 0,
     firstPageOriginalHeight: firstPageViewport.height,
     firstPageDisplayedHeight: pages[0]?.element.offsetHeight ?? 0,
     surfaceGap: Number.parseFloat(surfaceStyle.gap) || 0,
